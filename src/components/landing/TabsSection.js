@@ -39,7 +39,7 @@ const GROUPS = [
 const DATA = [
   {
     title: "First Fct",
-    description: "Install in just 2 AWS CLI commands.",
+    description: "Create a free account and install with one command.",
     tab: 0,
   },
   {

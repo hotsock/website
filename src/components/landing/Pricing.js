@@ -10,11 +10,13 @@ function PricingTable() {
         Start for free, upgrade to a license for unlimited usage!
       </h1>
       <p className="mt-4 text-xl mb-8 ">
-        New, unlicensed installations have{" "}
+        Every Hotsock account starts with{" "}
         <strong className="text-primary">Free Tier access forever</strong>,
-        which includes all features but is capped at 1 million WebSocket
-        messages per month. Paid licenses provide unlimited messages and premium
-        support! <Link to="/docs/licensing/pricing/">Learn more</Link>
+        which includes all Hotsock Realtime features with no payment details
+        required, up to 1 million WebSocket messages per month in 1 AWS account.
+        Upgrade to a Paid Tier license for unlimited messages across all
+        supported regions and premium support!{" "}
+        <Link to="/docs/realtime/licensing/pricing/">Learn more</Link>
       </p>
 
       <div className="w-full max-w-4xl mx-auto mt-12 mb-8">
@@ -64,7 +66,7 @@ function PricingTable() {
                 <span className="text-green-500 text-xl">✓</span>
                 <span className="text-base">
                   <Link
-                    to="/docs/installation/region-support/"
+                    to="/docs/realtime/installation/region-support/"
                     className="text-primary hover:underline"
                   >
                     All supported AWS regions
@@ -75,7 +77,7 @@ function PricingTable() {
                 <span className="text-green-500 text-xl">✓</span>
                 <span className="text-base">
                   <Link
-                    to="/docs/licensing/pricing/#premium-support"
+                    to="/docs/realtime/licensing/pricing/#premium-support"
                     className="text-primary hover:underline"
                   >
                     Premium support
@@ -90,14 +92,14 @@ function PricingTable() {
                   size: "lg",
                 },
               )}`}
-              href="/docs/installation/initial-setup/"
+              href="https://licensing.hotsock.io/sign_up"
             >
               <span
                 className="mr-3 group-hover:mr-5
               ease-in-out transition-all duration-200
               "
               >
-                Buy Now
+                Get Started
               </span>{" "}
               <Arrow className="fill-current " />
             </Link>
@@ -141,7 +143,7 @@ function PricingTable() {
                 <span className="text-green-500 text-xl">✓</span>
                 <span className="text-base">
                   <Link
-                    to="/docs/installation/region-support/"
+                    to="/docs/realtime/installation/region-support/"
                     className="text-primary hover:underline"
                   >
                     All supported AWS regions
@@ -152,7 +154,7 @@ function PricingTable() {
                 <span className="text-green-500 text-xl">✓</span>
                 <span className="text-base">
                   <Link
-                    to="/docs/licensing/pricing/#premium-support"
+                    to="/docs/realtime/licensing/pricing/#premium-support"
                     className="text-primary hover:underline"
                   >
                     Premium support
@@ -167,14 +169,14 @@ function PricingTable() {
                   size: "lg",
                 },
               )}`}
-              href="/docs/installation/initial-setup/"
+              href="https://licensing.hotsock.io/sign_up"
             >
               <span
                 className="mr-3 group-hover:mr-5
               ease-in-out transition-all duration-200
               "
               >
-                Buy Now
+                Get Started
               </span>{" "}
               <Arrow className="fill-current " />
             </Link>
@@ -184,9 +186,9 @@ function PricingTable() {
 
       <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-6">
         <p className="text-base m-0">
-          <strong>💡 Pricing note:</strong> Hotsock licensing fees are separate
-          from AWS service costs. Your AWS costs will vary based on actual
-          usage.
+          <strong>💡 Pricing note:</strong> Hotsock Realtime licensing fees are
+          separate from AWS service costs. Your AWS costs will vary based on
+          actual usage.
         </p>
       </div>
 
@@ -197,14 +199,14 @@ function PricingTable() {
               size: "lg",
             },
           )}`}
-          href="/docs/installation/initial-setup/"
+          href="https://licensing.hotsock.io/sign_up"
         >
           <span
             className="mr-3 group-hover:mr-5
               ease-in-out transition-all duration-200
               "
           >
-            Launch your free installation
+            Create your free account
           </span>{" "}
           <Arrow className="fill-current " />
         </Link>

@@ -14,7 +14,7 @@ Hotsock v1.13 introduces **message reactions**, **presence member events on pub/
 
 Clients can now add and remove reactions on stored messages, with real-time delivery to all channel subscribers, aggregated counts in message history, and a separate endpoint to list who reacted with what.
 
-Reactions are gated by a new [`react`](/docs/connections/claims/#channels.messages.react) directive on channel message event patterns, alongside the existing [`publish`](/docs/connections/claims/#channels.messages.publish), [`store`](/docs/connections/claims/#channels.messages.store), [`echo`](/docs/connections/claims/#channels.messages.echo), and other directives. A connection needs three things to react: an active channel subscription, a [`uid`](/docs/connections/claims/#uid), and a stored target message that hasn't expired.
+Reactions are gated by a new [`react`](/docs/realtime/connections/claims/#channels.messages.react) directive on channel message event patterns, alongside the existing [`publish`](/docs/realtime/connections/claims/#channels.messages.publish), [`store`](/docs/realtime/connections/claims/#channels.messages.store), [`echo`](/docs/realtime/connections/claims/#channels.messages.echo), and other directives. A connection needs three things to react: an active channel subscription, a [`uid`](/docs/realtime/connections/claims/#uid), and a stored target message that hasn't expired.
 
 #### Setting up permissions {/* #setting-up-permissions */}
 
@@ -60,7 +60,7 @@ Reaction data can be emoji characters, Slack-style colon-wrapped strings like `:
 
 #### Reactions in message history {/* #reactions-in-message-history */}
 
-[`listMessages`](/docs/connections/client-http-api/#connection/listMessages) responses now include a `reactions` object on each message that has reactions, keyed by reaction value:
+[`listMessages`](/docs/realtime/connections/client-http-api/#connection/listMessages) responses now include a `reactions` object on each message that has reactions, keyed by reaction value:
 
 ```json
 {
@@ -78,7 +78,7 @@ Reaction data can be emoji characters, Slack-style colon-wrapped strings like `:
 }
 ```
 
-Pass [`expandReactions: true`](/docs/connections/client-http-api/#connection/listMessages.expandReactions) to also include an `items` array per reaction with the user behind each one:
+Pass [`expandReactions: true`](/docs/realtime/connections/client-http-api/#connection/listMessages.expandReactions) to also include an `items` array per reaction with the user behind each one:
 
 ```json
 "reactions": {
@@ -92,17 +92,17 @@ Pass [`expandReactions: true`](/docs/connections/client-http-api/#connection/lis
 }
 ```
 
-You can also fetch reactions for a single message with the dedicated [`connection/listReactions`](/docs/connections/client-http-api/#connection/listReactions) endpoint.
+You can also fetch reactions for a single message with the dedicated [`connection/listReactions`](/docs/realtime/connections/client-http-api/#connection/listReactions) endpoint.
 
 #### Pub/sub events for reactions {/* #pubsub-events-for-reactions */}
 
-[`hotsock.messageReactionAdded`](/docs/server-api/events/#hotsock.messageReactionAdded) and [`hotsock.messageReactionRemoved`](/docs/server-api/events/#hotsock.messageReactionRemoved) events are emitted to SNS/EventBridge after reactions are persisted, gated by the [`emitPubSubEvent`](/docs/connections/claims/#channels.messages.emitPubSubEvent) directive on the matching message event pattern.
+[`hotsock.messageReactionAdded`](/docs/realtime/server-api/events/#hotsock.messageReactionAdded) and [`hotsock.messageReactionRemoved`](/docs/realtime/server-api/events/#hotsock.messageReactionRemoved) events are emitted to SNS/EventBridge after reactions are persisted, gated by the [`emitPubSubEvent`](/docs/realtime/connections/claims/#channels.messages.emitPubSubEvent) directive on the matching message event pattern.
 
 ### Presence member events on pub/sub (SNS/EventBridge) {/* #presence-member-pubsub */}
 
-Presence channel member lifecycle events ([`hotsock.memberAdded`](/docs/server-api/events/#hotsock.memberAdded), [`hotsock.memberRemoved`](/docs/server-api/events/#hotsock.memberRemoved), [`hotsock.memberUpdated`](/docs/server-api/events/#hotsock.memberUpdated)) are now also emitted to SNS/EventBridge, gated by the existing [`PublishEventsToSNSParameter` / `PublishEventsToEventBridgeParameter`](/docs/server-api/events/#eventbridge-sns-enable-disable) settings. The pub/sub events are deduplicated by [`uid`](/docs/connections/claims/#uid) to match WebSocket fan-out semantics, so joining from a second device when you're already present doesn't trigger another `memberAdded`.
+Presence channel member lifecycle events ([`hotsock.memberAdded`](/docs/realtime/server-api/events/#hotsock.memberAdded), [`hotsock.memberRemoved`](/docs/realtime/server-api/events/#hotsock.memberRemoved), [`hotsock.memberUpdated`](/docs/realtime/server-api/events/#hotsock.memberUpdated)) are now also emitted to SNS/EventBridge, gated by the existing [`PublishEventsToSNSParameter` / `PublishEventsToEventBridgeParameter`](/docs/realtime/server-api/events/#eventbridge-sns-enable-disable) settings. The pub/sub events are deduplicated by [`uid`](/docs/realtime/connections/claims/#uid) to match WebSocket fan-out semantics, so joining from a second device when you're already present doesn't trigger another `memberAdded`.
 
-The pub/sub `data` payload uses the same single-entity shape as the rest of the public event types, with [`uid`](/docs/connections/claims/#uid), [`umd`](/docs/connections/claims/#umd), and `members` at the root:
+The pub/sub `data` payload uses the same single-entity shape as the rest of the public event types, with [`uid`](/docs/realtime/connections/claims/#uid), [`umd`](/docs/realtime/connections/claims/#umd), and `members` at the root:
 
 ```json
 {
@@ -119,7 +119,7 @@ The pub/sub `data` payload uses the same single-entity shape as the rest of the 
 
 ### Server-enforced heartbeats {/* #server-enforced-heartbeats */}
 
-The new [`heartbeatTimeout`](/docs/connections/claims/#heartbeatTimeout) connect-token claim sets a maximum interval between client-initiated [`hotsock.heartbeat`](/docs/connections/keep-alive/#send-hotsockheartbeat) messages. If the server doesn't see a heartbeat within that window, the connection is forcefully disconnected:
+The new [`heartbeatTimeout`](/docs/realtime/connections/claims/#heartbeatTimeout) connect-token claim sets a maximum interval between client-initiated [`hotsock.heartbeat`](/docs/realtime/connections/keep-alive/#send-hotsockheartbeat) messages. If the server doesn't see a heartbeat within that window, the connection is forcefully disconnected:
 
 ```json
 {
@@ -129,8 +129,8 @@ The new [`heartbeatTimeout`](/docs/connections/claims/#heartbeatTimeout) connect
 }
 ```
 
-Valid values are 5 to 600 seconds. This is most useful on [presence channels](/docs/channels/presence/) where accurate detection of dropped clients matters more than waiting for API Gateway's 10-minute idle timeout. The client just needs to send `{"event":"hotsock.heartbeat"}` periodically, and the server records receipt and reschedules the next check relative to the last heartbeat, with no reply.
+Valid values are 5 to 600 seconds. This is most useful on [presence channels](/docs/realtime/channels/presence/) where accurate detection of dropped clients matters more than waiting for API Gateway's 10-minute idle timeout. The client just needs to send `{"event":"hotsock.heartbeat"}` periodically, and the server records receipt and reschedules the next check relative to the last heartbeat, with no reply.
 
 ### Wrapping up {/* #wrapping-up */}
 
-Existing installations with auto-update enabled are already running v1.13 and have access to these features today. Other installations can be [manually updated](/docs/installation/updates/#manually-update-installation) at any time. A [full changelog](/docs/installation/changelog/#v1.13.0) is available with the complete list of changes included in this release.
+Existing installations with auto-update enabled are already running v1.13 and have access to these features today. Other installations can be [manually updated](/docs/realtime/installation/updates/#manually-update-installation) at any time. A [full changelog](/docs/realtime/installation/changelog/#v1.13.0) is available with the complete list of changes included in this release.

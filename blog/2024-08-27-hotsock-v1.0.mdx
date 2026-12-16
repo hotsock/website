@@ -10,7 +10,7 @@ Real-time functionality is a core expectation in modern applications. Whether yo
 
 Implementing real-time features often requires integrating with a third-party service and dealing with fixed limits, difficult sales processes, and questionable or unstable SDKs. Plus, you're sending private data out of your systems to external providers that are potentially thousands of miles from you and your customers' geographic locations. And who knows, they might also be using your data to train their latest AI model. 🙄
 
-Starting today, you can install a full-featured, real-time WebSockets service **securely and privately in your own AWS account** in any of the [22 supported commercial AWS regions](/docs/installation/region-support) around the world, with [more regions to come](/docs/installation/region-support/#unsupported-regions) in the future.
+Starting today, you can install a full-featured, real-time WebSockets service **securely and privately in your own AWS account** in any of the [22 supported commercial AWS regions](/docs/realtime/installation/region-support) around the world, with [more regions to come](/docs/realtime/installation/region-support/#unsupported-regions) in the future.
 
 {/* truncate */}
 
@@ -18,21 +18,21 @@ Starting today, you can install a full-featured, real-time WebSockets service **
 
 It includes these features and so much more &mdash;
 
-- [Fine-grained permissions](/docs/connections/claims) for authorizing private channel access using JSON Web Tokens (JWTs).
-- Both [server-initiated](/docs/server-api/publish-messages/) and [client-initiated](/docs/channels/client-messages/) messages are supported for publishing.
-- [Standard channels](/docs/channels/standard) for updating any number of connected clients with real-time data from your application backend.
-- [Presence channels](/docs/channels/presence) for tracking who's online or what client devices are connected.
-- [Pub/sub events with EventBridge or SNS](/docs/server-api/events) for webhook behavior to notify your application about things happening inside your Hotsock installation.
-- [Custom domains](/docs/installation/custom-domains) for your WebSockets endpoint so you can maintain consistent branding and customer trust.
-- A [web console](/docs/server-api/web-console) for debugging channel subscriptions, messages, and authorization.
+- [Fine-grained permissions](/docs/realtime/connections/claims) for authorizing private channel access using JSON Web Tokens (JWTs).
+- Both [server-initiated](/docs/realtime/server-api/publish-messages/) and [client-initiated](/docs/realtime/channels/client-messages/) messages are supported for publishing.
+- [Standard channels](/docs/realtime/channels/standard) for updating any number of connected clients with real-time data from your application backend.
+- [Presence channels](/docs/realtime/channels/presence) for tracking who's online or what client devices are connected.
+- [Pub/sub events with EventBridge or SNS](/docs/realtime/server-api/events) for webhook behavior to notify your application about things happening inside your Hotsock installation.
+- [Custom domains](/docs/realtime/installation/custom-domains) for your WebSockets endpoint so you can maintain consistent branding and customer trust.
+- A [web console](/docs/realtime/server-api/web-console) for debugging channel subscriptions, messages, and authorization.
 
 With support for regions across the globe, your customers can connect with the low latency they're accustomed to and your business can meet any data residency and compliance requirements.
 
-Hotsock provides powerful, intuitive, and [stable](/docs/installation/versioning/) APIs for building real-time applications while standing on the shoulders of a giant &mdash; AWS.
+Hotsock provides powerful, intuitive, and [stable](/docs/realtime/installation/versioning/) APIs for building real-time applications while standing on the shoulders of a giant &mdash; AWS.
 
 ### Publish real-time messages {/* #publish-real-time-messages */}
 
-Use the AWS SDK you're already familiar with to [publish messages via AWS Lambda](/docs/server-api/publish-messages#publish-with-lambda) &mdash; in any supported language. Here's a Python example, but you can easily do the same with Go, Ruby, Java, JavaScript, Node.js, .NET, PHP, Rust, C++, the AWS CLI, and more.
+Use the AWS SDK you're already familiar with to [publish messages via AWS Lambda](/docs/realtime/server-api/publish-messages#publish-with-lambda) &mdash; in any supported language. Here's a Python example, but you can easily do the same with Go, Ruby, Java, JavaScript, Node.js, .NET, PHP, Rust, C++, the AWS CLI, and more.
 
 ```python
 lambda_client.invoke(
@@ -45,7 +45,7 @@ lambda_client.invoke(
 )
 ```
 
-You can also [publish via good ol' HTTP](/docs/server-api/publish-messages#publish-with-http-url) if that's your preference.
+You can also [publish via good ol' HTTP](/docs/realtime/server-api/publish-messages#publish-with-http-url) if that's your preference.
 
 ### Subscribe your clients {/* #subscribe-your-clients */}
 
@@ -89,10 +89,10 @@ Alongside this launch, there are a few other tools and libraries that are now av
 - [jwt-issuer](https://github.com/hotsock/jwt-issuer): A CloudFormation stack that allows you to use AWS Lambda to issue JWTs backed by a key securely stored in AWS Key Management Service (KMS) or Parameter Store.
 - [hotsock-js](https://github.com/hotsock/hotsock-js): A client JS library for WebSocket connections, channel subscriptions, and sending/receiving messages.
 - [hotsock-ruby](https://github.com/hotsock/hotsock-ruby): A server library for publishing messages and signing Hotsock JWTs from your Ruby/Rails application.
-- [installer-permissions](https://github.com/hotsock/installer-permissions): The CloudFormation template containing the [IAM roles and policies needed](/docs/installation/initial-setup/#installer-permissions-stack) when creating a Hotsock installation.
+- [installer-permissions](https://github.com/hotsock/installer-permissions): The CloudFormation template containing the [IAM roles and policies needed](/docs/realtime/installation/initial-setup/#installer-permissions-stack) when creating a Hotsock installation.
 
 ### Licensing {/* #licensing */}
 
-The [Free Tier](/docs/licensing/pricing#free-tier) includes 1 million WebSocket messages per month &mdash; **forever**. Upgrade your installation to the [Paid Tier](/docs/licensing/pricing#paid-tier) for production applications needing more messages, multiple AWS accounts and regions, and dedicated support.
+The [Free Tier](/docs/realtime/licensing/pricing#free-tier) includes 1 million WebSocket messages per month &mdash; **forever**. Upgrade your installation to the [Paid Tier](/docs/realtime/licensing/pricing#paid-tier) for production applications needing more messages, multiple AWS accounts and regions, and dedicated support.
 
-[Give it a try](/docs/installation/initial-setup) today!
+[Give it a try](/docs/realtime/installation/initial-setup) today!

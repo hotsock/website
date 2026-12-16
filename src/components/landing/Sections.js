@@ -19,10 +19,12 @@ function Sections() {
               <Install className="w-10 h-10 ml-3 " />
             </h1>
             <p className="text-base lg:text-xl">
-              Install to your account in just 2 AWS CLI commands from AWS
-              CloudShell.
+              <Link href="https://licensing.hotsock.io/sign_up">
+                Create a free Hotsock account
+              </Link>
+              , choose your AWS region, and run one command in AWS CloudShell.
             </p>
-            <Link to={"/docs/installation/initial-setup/"}>
+            <Link to={"/docs/realtime/installation/initial-setup/"}>
               View full installation docs
             </Link>
           </div>
@@ -43,7 +45,7 @@ function Sections() {
               SDK you already use. Or allow connected WebSocket clients to
               publish to channels directly.
             </p>
-            <Link to={"/docs/server-api/publish-messages/"}>
+            <Link to={"/docs/realtime/server-api/publish-messages/"}>
               View publish docs
             </Link>
           </div>
@@ -64,7 +66,7 @@ function Sections() {
               </Link>{" "}
               library or using any WebSockets client.
             </p>
-            <Link to={"/docs/connections/connect-and-subscribe/"}>
+            <Link to={"/docs/realtime/connections/connect-and-subscribe/"}>
               View connect and subscribe docs
             </Link>
           </div>

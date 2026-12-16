@@ -1,0 +1,58 @@
+---
+slug: introducing-hotsock-realtime-v1.15
+title: Introducing Hotsock Realtime (and what's new in v1.15)
+authors: [james]
+tags: [releases, announcements, licensing]
+description: Hotsock's WebSocket messaging service is now Hotsock Realtime. Version 1.15 ships a non-breaking rename, dual-published CloudFormation templates, parameterless licensing with automatic check-ins, and a multi-product website structure.
+---
+
+Starting with v1.15, our real-time WebSocket messaging service has a new product name: **Hotsock Realtime** (or simply **Realtime**).
+
+This is a non-breaking rename designed to give Hotsock room to grow beyond a single service. Every API, wire event, client library, and AWS resource contract works the exact same way it always has, and existing installations upgrade in-place with zero downtime.
+
+{/* truncate */}
+
+### Why the rename? {/* #why-the-rename */}
+
+Since launching v1.0, "Hotsock" has meant two things at once: the company and our serverless WebSocket messaging service. That worked great when we only had one product, but we're building toward a broader suite of private, self-hosted developer services that all follow the same principles: pure AWS serverless architecture, deployed inside your own AWS account via CloudFormation, with simple flat-rate licensing.
+
+Giving our WebSocket platform its own clear name, **Hotsock Realtime**, separates the company brand from the product so additional services can sit naturally alongside it in the future.
+
+### Nothing breaks for existing installations {/* #nothing-breaks */}
+
+Stability and backwards compatibility are core to how we build. Renaming the product is strictly a non-breaking change:
+
+- **All APIs and wire protocols are unchanged.** WebSocket messages, `hotsock.*` system events, JWT claims, the Client HTTP API, server-side Lambda and HTTP publish APIs, and SNS/EventBridge pub/sub payloads all behave identically.
+- **Client and server libraries continue working as-is.** [`hotsock-js`](https://github.com/hotsock/hotsock-js), [`hotsock-ruby`](https://github.com/hotsock/hotsock-ruby), and [`jwt-issuer`](https://github.com/hotsock/jwt-issuer) require no changes.
+- **AWS resource contracts are preserved.** IAM paths (`/hotsock/`), roles (`HotsockInstallerRole`, `HotsockLicensingRole`, `HotsockSupportRole`), permissions boundaries, resource tags, SSM parameter paths, and CloudWatch metric namespaces all stay the same so existing stacks update smoothly without replacing resources.
+- **CloudFormation templates are dual-published.** Starting with v1.15, every release publishes both `realtime-v1.x.yml` (and version-pinned `realtime-v1.15.0.yml`) alongside `hotsock-v1.x.yml` (and `hotsock-v1.15.0.yml`). Existing CloudFormation scripts and automation pointing to `hotsock-v1.x.yml` keep working untouched, while new installations use `realtime-v1.x.yml`.
+
+If you look inside the AWS Console after updating to v1.15, you'll see updated display names and descriptions referencing **Hotsock Realtime** across CloudFormation stacks, Lambda functions, EventBridge schedules, API Gateway, and the CloudWatch monitoring dashboard.
+
+### Licensing improvements in v1.15 {/* #licensing-improvements */}
+
+Alongside the rename, v1.15 includes improvements to how installations handle licensing under the hood:
+
+- **Parameterless licensing:** Stack updates and new installations require no licensing CloudFormation parameters. Installations authenticate automatically with the licensing service using AWS STS outbound web identity tokens, and automatic updates filter out removed parameters seamlessly.
+- **Immediate license key write and periodic pull check-in:** The stack finalizer writes the installation's license key immediately during stack creation and updates, and a scheduled check-in runs every 6 hours to keep your license key fresh automatically.
+- **Product-scoped licensing endpoints:** Installations communicate with product-scoped `/api/realtime/...` endpoints on `licensing.hotsock.io` and verify that issued licenses are scoped to Hotsock Realtime.
+
+### A multi-product website and docs structure {/* #website-updates */}
+
+To go along with the rename, we've reorganized `hotsock.io` to make it clear which product you're reading about and to make room for future products:
+
+- **Homepage (`/`):** Introduces Hotsock as a platform and highlights available products.
+- **Hotsock Realtime product page (`/realtime/`):** The dedicated home for Hotsock Realtime features, architecture, use cases, and pricing.
+- **Product-scoped documentation (`/docs/realtime/`) and examples (`/examples/realtime/`):** Every documentation and example page clearly identifies that it's for Hotsock Realtime, with a central [Documentation Hub](/docs/) and [Examples Hub](/examples/).
+- **Automatic redirects for existing links:** Every previous `/docs/*` and `/examples/*` URL redirects straight to its new `/docs/realtime/*` or `/examples/realtime/*` location, so existing bookmarks, blog links, and CloudWatch dashboard links keep working without interruption.
+
+### Runtime and dependency updates {/* #runtime-updates */}
+
+As usual, v1.15 also includes routine maintenance:
+
+- Built with Go 1.27.5.
+- Updated all `aws-sdk-go-v2` SDK modules to their latest releases.
+
+### Wrapping up {/* #wrapping-up */}
+
+Existing installations with auto-update enabled will pick up v1.15 automatically without any downtime. Installations with automatic updates disabled can be [manually updated](/docs/realtime/installation/updates/#manually-update-installation) at any time. See the [full Hotsock Realtime changelog](/docs/realtime/installation/changelog/#v1.15.0) for the complete list of changes.

@@ -7,43 +7,43 @@ const CAPABILITIES = [
     title: "Private & presence channels",
     description:
       "JWT-gated subscriptions with built-in presence tracking and per-member metadata.",
-    href: "/docs/channels/presence/",
+    href: "/docs/realtime/channels/presence/",
     icon: "◉",
   },
   {
     title: "Channel storage",
     description:
       "Persistent per-key state delivered to subscribers on join, with independent TTLs.",
-    href: "/docs/channels/storage/",
+    href: "/docs/realtime/channels/storage/",
     icon: "▣",
   },
   {
     title: "Message storage & history",
     description:
       "Retain messages per-event and query them by channel and event name, sorted by time.",
-    href: "/docs/connections/client-http-api/",
+    href: "/docs/realtime/connections/client-http-api/",
     icon: "▦",
   },
   {
     title: "Pub/sub to SNS & EventBridge",
     description:
       "Fan connection, message, presence, and storage events out to the rest of your AWS workload.",
-    href: "/docs/server-api/events/",
+    href: "/docs/realtime/server-api/events/",
     icon: "☷",
   },
   {
     title: "Message reactions",
     description:
       "Add and remove reactions on stored messages with real-time fan-out and counts in history.",
-    href: "/docs/connections/claims/#channels.messages.react",
+    href: "/docs/realtime/connections/claims/#channels.messages.react",
     icon: "♥",
     badge: "New",
   },
   {
     title: "Server-enforced heartbeats",
     description:
-      "Set a heartbeat timeout in the token and Hotsock disconnects clients that go silent.",
-    href: "/docs/connections/claims/#heartbeatTimeout",
+      "Set a heartbeat timeout in the token and Hotsock Realtime disconnects clients that go silent.",
+    href: "/docs/realtime/connections/claims/#heartbeatTimeout",
     icon: "♡",
     badge: "New",
   },
@@ -51,56 +51,56 @@ const CAPABILITIES = [
     title: "Live metadata updates",
     description:
       "Change a connection's user metadata on the fly. No reconnecting, no resubscribing.",
-    href: "/docs/connections/claims/#umdUpdate",
+    href: "/docs/realtime/connections/claims/#umdUpdate",
     icon: "↻",
   },
   {
     title: "Scheduled messages",
     description:
       "Publish a message now, deliver it later. Backed by EventBridge Scheduler.",
-    href: "/docs/server-api/publish-messages/#message-format.scheduleExpression",
+    href: "/docs/realtime/server-api/publish-messages/#message-format.scheduleExpression",
     icon: "⏱",
   },
   {
     title: "Auto-subscribe on connect",
     description:
       "Skip the subscribe round-trip. Clients join their channels the moment they connect.",
-    href: "/docs/connections/claims/#channels.autoSubscribe",
+    href: "/docs/realtime/connections/claims/#channels.autoSubscribe",
     icon: "⚡",
   },
   {
     title: "Channel aliases",
     description:
       "Keep internal IDs off the client. Issue a friendly alias in the token and subscribe with it.",
-    href: "/docs/connections/claims/#channels.alias",
+    href: "/docs/realtime/connections/claims/#channels.alias",
     icon: "⇄",
   },
   {
     title: "Broadcast to unsubscribed",
     description:
       "Publish from a client to any channel it has permission for. No subscription required.",
-    href: "/docs/connections/claims/#channels.messages.broadcast",
+    href: "/docs/realtime/connections/claims/#channels.messages.broadcast",
     icon: "⇡",
   },
   {
     title: "Regex & wildcard claims",
     description:
       "Grant permission to dynamic channel and event names with wildcard or Go regex patterns.",
-    href: "/docs/connections/claims/#channels--regex",
+    href: "/docs/realtime/connections/claims/#channels--regex",
     icon: "⟨⟩",
   },
   {
     title: "Custom domains",
     description:
       "Keep WebSocket connections on your own domain for consistent branding and trust.",
-    href: "/docs/installation/custom-domains/",
+    href: "/docs/realtime/installation/custom-domains/",
     icon: "⌂",
   },
   {
     title: "Built-in web console",
     description:
       "Debug JWTs, connections, subscriptions, storage, and publish messages from the browser.",
-    href: "/docs/server-api/web-console/",
+    href: "/docs/realtime/server-api/web-console/",
     icon: "▤",
   },
 ]
@@ -117,9 +117,10 @@ function Capabilities() {
             Your complete WebSocket platform
           </h2>
           <p className="text-lg lg:text-xl text-gray-700 dark:text-gray-300 leading-relaxed">
-            Hotsock includes the primitives real-time apps need: presence,
-            storage, scheduling, message history, and event fan-out. You can
-            focus on your product instead of reinventing the messaging layer.
+            Hotsock Realtime includes the primitives real-time apps need:
+            presence, storage, scheduling, message history, and event fan-out.
+            You can focus on your product instead of reinventing the messaging
+            layer.
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

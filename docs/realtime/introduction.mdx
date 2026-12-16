@@ -1,0 +1,63 @@
+---
+slug: /
+sidebar_label: Introduction
+description: Hotsock Realtime is a fully-private, self-hosted WebSocket service that runs in AWS. Deploy real-time messaging infrastructure in your own AWS account with complete data privacy and no servers to manage.
+---
+
+# Hotsock Realtime Introduction
+
+Hotsock Realtime creates and connects **private resources in your AWS account** to deploy a full-featured, fully-managed, standalone WebSockets service that is ready to use to develop real-time experiences in your web and mobile applications. No servers, no containers, nothing to manage.
+
+Know what you're looking for? Here are a few starting points:
+
+🪄 [Launch a new installation](./installation/initial-setup.mdx)
+
+💰 [Upgrade to the paid tier](./licensing/paid-tier-upgrade.mdx)
+
+📝 [Message publishing documentation](./server-api/publish-messages.mdx)
+
+## Quick setup {/* #quick-setup */}
+
+You can create a free account and have your fully-private installation up and running in just a few minutes.
+
+Installation is fully automated using AWS CloudFormation. Hotsock Realtime runs on AWS services such as API Gateway, Lambda, EventBridge, SQS, SNS, and DynamoDB. Each is configured and deployed in just a few minutes using infrastructure-as-code. [Get started now →](./installation/initial-setup.mdx)
+
+## Features {/* #features */}
+
+Whether you're a hobbyist, start-up, small business, or enterprise, all licenses have access to all features. Here's the full breakdown.
+
+|                                                                                                   |      Free Tier      |               Paid Tier                |
+| :------------------------------------------------------------------------------------------------ | :-----------------: | :------------------------------------: |
+| Fully private in your AWS Account                                                                 |         ✅          |                   ✅                   |
+| [Standard (Private) Channels](./channels/standard.mdx)                                            |         ✅          |                   ✅                   |
+| [Presence Channels](./channels/presence.mdx)                                                      |         ✅          |                   ✅                   |
+| Unlimited Channels                                                                                |         ✅          |                   ✅                   |
+| WebSocket Messages                                                                                | 1 million per month |               Unlimited                |
+| [Channel Key-Value Persistent Storage](./channels/storage.mdx)                                    |         ✅          |                   ✅                   |
+| [Scheduled Messages](/blog/message-scheduler-and-web-console-improvements/)                       |         ✅          |                   ✅                   |
+| [Custom Domains](./installation/custom-domains.mdx)                                               |         ✅          |                   ✅                   |
+| [Pub/Sub Events with SNS and EventBridge](./server-api/events.mdx)                                |         ✅          |                   ✅                   |
+| [HMAC/RSA/ECDSA Auth JWT Support](./connections/authentication.mdx#set-signing-method-in-hotsock) |         ✅          |                   ✅                   |
+| Zero-Downtime JWT / API Key Rotation                                                              |         ✅          |                   ✅                   |
+| [Single-use JWT enforcement](./connections/claims.mdx#singleUse)                                  |         ✅          |                   ✅                   |
+| [Web Console](./server-api/web-console.mdx)                                                       |         ✅          |                   ✅                   |
+| Automatic Updates                                                                                 |         ✅          |                   ✅                   |
+| Dedicated Support                                                                                 |        None         |                 Email                  |
+| Pricing                                                                                           |    Free forever     | [More Info →](./licensing/pricing.mdx) |
+| Purchasing                                                                                        |         N/A         |              Credit Card               |
+
+## Deploy to AWS regions around the world {/* #deploy-to-aws-regions-around-the-world */}
+
+Choose a region closest to your application and users to achieve the lowest possible latency. [See available regions →](installation/region-support.mdx)
+
+## Security on your terms {/* #security-on-your-terms */}
+
+Since it installs to your AWS account, you own all the data and its functionality is bound to your policies.
+
+You own the data forever, and only you can access it.
+
+# Serverless
+
+Hotsock Realtime runs entirely on AWS managed, Serverless, multi-datacenter, pay-as-you-go, auto-scaling services.
+
+There's never anything for you to manage, no servers to maintain or patch, no scaling knobs to turn. It just works and you're only paying for actual usage.

@@ -18,7 +18,7 @@ const FEATURES = [
         <strong className="text-primary">only accessible by you</strong>.
       </>
     ),
-    target: "/docs/installation/security/",
+    target: "/docs/realtime/installation/security/",
   },
   {
     title: "Presence, out of the box",
@@ -33,7 +33,7 @@ const FEATURES = [
         changes state.
       </>
     ),
-    target: "/docs/channels/presence/",
+    target: "/docs/realtime/channels/presence/",
   },
   {
     title: "Persistent channel storage",
@@ -48,7 +48,7 @@ const FEATURES = [
         scope.
       </>
     ),
-    target: "/docs/channels/storage/",
+    target: "/docs/realtime/channels/storage/",
   },
   {
     title: "Your domain, your branding",
@@ -60,7 +60,7 @@ const FEATURES = [
         switching providers later is a DNS change away.
       </>
     ),
-    target: "/docs/installation/custom-domains/",
+    target: "/docs/realtime/installation/custom-domains/",
   },
   {
     title: "Web console for everything",
@@ -73,7 +73,7 @@ const FEATURES = [
         require building your own test harness.
       </>
     ),
-    target: "/docs/server-api/web-console",
+    target: "/docs/realtime/server-api/web-console/",
   },
   {
     title: "Serverless to the core",
@@ -90,7 +90,7 @@ const FEATURES = [
         production load, and costs only what AWS charges you.
       </>
     ),
-    target: "/docs/installation/initial-setup/#aws-services",
+    target: "/docs/realtime/installation/initial-setup/#aws-services",
   },
 ]
 
