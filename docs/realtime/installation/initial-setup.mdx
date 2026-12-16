@@ -35,13 +35,13 @@ Using a dedicated AWS account provides both **security isolation** and **billing
    Paste the command shown in your Hotsock account into CloudShell and run it. It looks like this (with your account's external ID and a fresh install token filled in for you):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/hotsock/installer-permissions/main/install.sh | bash -s -- \
+curl -fsSL https://raw.githubusercontent.com/hotsock/realtime-installer-permissions/main/install.sh | bash -s -- \
   --region us-east-1 \
   --external-id hsx_... \
   --token hst_...
 ```
 
-The command runs [`install.sh`](https://github.com/hotsock/installer-permissions/blob/main/install.sh) from our public `installer-permissions` repository using your own AWS credentials. Hotsock never has access to install or modify resources in your account. You can read the script before running it, or pass `--dry-run` to preview what it will do (or `--help` to see all options).
+The command runs [`install.sh`](https://github.com/hotsock/realtime-installer-permissions/blob/main/install.sh) from our public `realtime-installer-permissions` repository using your own AWS credentials. Hotsock never has access to install or modify resources in your account. You can read the script before running it, or pass `--dry-run` to preview what it will do (or `--help` to see all options).
 
 Here's what the install command does:
 
@@ -59,21 +59,21 @@ Once installation completes, you'll likely want to [configure Authentication](..
 
 ## Installer Permissions Stack {/* #installer-permissions-stack */}
 
-The first time you install in an AWS account, the install script creates a `HotsockInstallerPermissions` CloudFormation stack that configures the IAM roles and permissions boundary policy used by Hotsock stacks. Because Hotsock stacks create IAM roles, having this stack in place puts a permissions boundary around those roles so they cannot elevate their own permissions.
+The first time you install Hotsock Realtime in an AWS account, the install script creates a `HotsockInstallerPermissions` CloudFormation stack that configures the IAM roles and permissions boundary policy used by Hotsock Realtime stacks. Because Hotsock Realtime stacks create IAM roles, having this stack in place puts a permissions boundary around those roles so they cannot elevate their own permissions.
 
-You can [audit its contents yourself](https://github.com/hotsock/installer-permissions/blob/main/installer-permissions.yml). It creates:
+You can [audit its contents yourself](https://github.com/hotsock/realtime-installer-permissions/blob/main/installer-permissions.yml). It creates:
 
-- **`HotsockInstallerRole`**: IAM role that allows CloudFormation to manage Hotsock installations with appropriate permissions. It grants IAM role and policy management permissions within the `/hotsock/` IAM path and grants permissions in the `HotsockMaximumPermissions` managed policy described below.
-- **`HotsockSupportRole`**: IAM role that can allow Hotsock support staff to access your account to triage issues upon your request. **Access is denied by default** with an expired date condition in the assume role trust relationship (which must be set to a future date to grant access) and requires your Hotsock account's external ID.
-- **`HotsockLicensingRole`**: IAM role that allows Hotsock to perform licensing operations and collect usage metrics for metering, scoped with your Hotsock account's external ID.
-- **`HotsockMaximumPermissions`**: IAM managed policy that specifies the maximum permissions needed for Hotsock, used to grant permissions to `HotsockInstallerRole` and `HotsockSupportRole` and enforced as the mandatory [Permissions Boundary](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html) for all roles created by `HotsockInstallerRole`.
+- **`HotsockInstallerRole`**: IAM role that allows CloudFormation to manage Hotsock Realtime installations with appropriate permissions. It grants IAM role and policy management permissions within the `/hotsock/` IAM path and grants permissions in the `HotsockMaximumPermissions` managed policy described below.
+- **`HotsockSupportRole`**: IAM role that can allow Hotsock support staff to access your account to triage Hotsock Realtime issues upon your request. **Access is denied by default** with an expired date condition in the assume role trust relationship (which must be set to a future date to grant access) and requires your Hotsock account's external ID.
+- **`HotsockLicensingRole`**: IAM role that allows Hotsock to perform licensing operations and collect usage metrics for Hotsock Realtime metering, scoped with your Hotsock account's external ID.
+- **`HotsockMaximumPermissions`**: IAM managed policy that specifies the maximum permissions needed for Hotsock Realtime, used to grant permissions to `HotsockInstallerRole` and `HotsockSupportRole` and enforced as the mandatory [Permissions Boundary](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html) for all roles created by `HotsockInstallerRole`.
 
-Each Hotsock role created by the installer is granted the minimal (least-privilege) permissions it actually needs and is _also_ wrapped by the permissions boundary policy, which acts as a guardrail that ensures those roles can never be granted access to anything beyond what is allowed by the boundary policy.
+Each role created by the installer is granted the minimal (least-privilege) permissions it actually needs and is _also_ wrapped by the permissions boundary policy, which acts as a guardrail that ensures those roles can never be granted access to anything beyond what is allowed by the boundary policy.
 
 You can further limit permissions using [Service Control Policies (SCPs)](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html) in your AWS Organization, but do so with caution - it could cause Hotsock Realtime functionality to break or cause the installation to fail. Feel free to open a support ticket to confirm your SCP won't cause issues.
 
 :::note
-You only need one `HotsockInstallerPermissions` stack per AWS account. Running the install command again in the same AWS account reuses the existing installer permissions stack automatically.
+You only need one `HotsockInstallerPermissions` stack per AWS account for Hotsock Realtime. Running the install command again in the same AWS account reuses the existing stack automatically.
 :::
 
 ## Stack outputs and endpoints {/* #stack-outputs-and-endpoints */}

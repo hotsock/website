@@ -33,7 +33,7 @@ Deletion takes a few minutes and will tear down all resources created by Hotsock
 The following will permanently delete the installer permissions IAM roles and policies.
 
 :::warning
-Do not begin the deletion of the `HotsockInstallerPermissions` stack until your main Hotsock Realtime stack (and any other Hotsock product stacks in the account) have finished deleting or you'll encounter permission errors during deletion.
+Do not begin the deletion of the `HotsockInstallerPermissions` stack until all Hotsock Realtime stacks in your AWS account have finished deleting, or you'll encounter permission errors during deletion.
 :::
 
 Open the [CloudFormation service console](https://console.aws.amazon.com/cloudformation/home) and switch to the region where Hotsock is installed using the region switcher in the top-right navigation.
