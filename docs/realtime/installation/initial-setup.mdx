@@ -1,0 +1,263 @@
+---
+sidebar_label: Initial Setup
+description: Install Hotsock Realtime in your AWS account in minutes. Sign up for a free Hotsock account, pick an AWS region, and run one command in AWS CloudShell.
+---
+
+# Initial Installation & Setup
+
+Assuming you already have an AWS account ready to go, installing and configuring your Hotsock Realtime stack takes just a few minutes.
+
+Installation starts in your Hotsock account at [licensing.hotsock.io](https://licensing.hotsock.io) and finishes with a single command in AWS CloudShell (or any terminal with AWS CLI v2). That command creates two [CloudFormation stacks](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacks.html) in your AWS account under your own credentials: an installer permissions stack (on the first run in an AWS account) and the Hotsock Realtime stack.
+
+By installing Hotsock Realtime, you agree to our [Terms of Service](/legal/terms/) and [Privacy Policy](/legal/privacy/). In addition, you acknowledge that each installation is bound by our [End User License Agreement (EULA)](/legal/eula/).
+
+[Uninstalling](./uninstallation.mdx) is also painless if you change your mind!
+
+## Requirements {/* #requirements */}
+
+- A Hotsock account at [licensing.hotsock.io](https://licensing.hotsock.io/sign_up) (the Free Tier requires no payment details).
+- Administrator access to an AWS account. Using an AWS account dedicated to Hotsock is recommended, but not required.
+- A [supported AWS region](./region-support.mdx) for your installation.
+
+:::tip
+Using a dedicated AWS account provides both **security isolation** and **billing clarity**. You can enforce the principal of least privilege by only granting access to those who need it and you'll know exactly what your Hotsock Realtime installation costs over time.
+:::
+
+## Install Hotsock Realtime {/* #install-hotsock-realtime */}
+
+1. **Create a Hotsock account or sign in.**
+   Go to [licensing.hotsock.io/sign_up](https://licensing.hotsock.io/sign_up), enter your name and email address, and confirm the one-time verification code sent to your inbox. If you already have an account, [sign in](https://licensing.hotsock.io/sign_in) and open the [Install page](https://licensing.hotsock.io/install).
+1. **Choose a region.**
+   On the Install page, select Hotsock Realtime and choose the [supported AWS region](./region-support.mdx) where you want to deploy.
+1. **Open AWS CloudShell.**
+   Sign in to the target AWS account as an administrator and open [AWS CloudShell](https://console.aws.amazon.com/cloudshell/home). You can also use any local terminal with AWS CLI v2 configured with administrator credentials for that AWS account.
+1. **Copy and run your install command.**
+   Paste the command shown in your Hotsock account into CloudShell and run it. It looks like this (with your account's external ID and a fresh install token filled in for you):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/hotsock/realtime-installer-permissions/main/install.sh | bash -s -- \
+  --region us-east-1 \
+  --external-id hsx_... \
+  --token hst_...
+```
+
+The command runs [`install.sh`](https://github.com/hotsock/realtime-installer-permissions/blob/main/install.sh) from our public `realtime-installer-permissions` repository using your own AWS credentials. Hotsock never has access to install or modify resources in your account. You can read the script before running it, or pass `--dry-run` to preview what it will do (or `--help` to see all options).
+
+Here's what the install command does:
+
+- **`--external-id`** sets your Hotsock account's unique external ID (`sts:ExternalId`) on the `HotsockLicensingRole` and `HotsockSupportRole` IAM roles, ensuring those roles can only ever be assumed on behalf of your Hotsock account.
+- **`--token`** carries a short-lived install token (valid for 24 hours) that links the AWS account to your Hotsock account before the Hotsock Realtime stack is created.
+- On the first run in an AWS account, it creates the [Installer Permissions stack](#installer-permissions-stack) (`HotsockInstallerPermissions`), verifies `HotsockLicensingRole` with your external ID, and connects the AWS account to your Hotsock account.
+- It then creates the Hotsock Realtime CloudFormation stack (`realtime-v1.x.yml`) using `HotsockInstallerRole`.
+
+5. **Watch your installation come online.**
+   Stack creation typically takes less than 5 minutes. The Install page in your Hotsock account updates live as your stack is created and switches to **Ready** once complete.
+
+Click the installation in your Hotsock account to view all of its endpoints, publish function ARN, HTTP API key links, pub/sub ARNs, monitoring dashboard link, and Web Console link in one place.
+
+Once installation completes, you'll likely want to [configure Authentication](../connections/authentication.mdx).
+
+## Installer Permissions Stack {/* #installer-permissions-stack */}
+
+The first time you install Hotsock Realtime in an AWS account, the install script creates a `HotsockInstallerPermissions` CloudFormation stack that configures the IAM roles and permissions boundary policy used by Hotsock Realtime stacks. Because Hotsock Realtime stacks create IAM roles, having this stack in place puts a permissions boundary around those roles so they cannot elevate their own permissions.
+
+You can [audit its contents yourself](https://github.com/hotsock/realtime-installer-permissions/blob/main/installer-permissions.yml). It creates:
+
+- **`HotsockInstallerRole`**: IAM role that allows CloudFormation to manage Hotsock Realtime installations with appropriate permissions. It grants IAM role and policy management permissions within the `/hotsock/` IAM path and grants permissions in the `HotsockMaximumPermissions` managed policy described below.
+- **`HotsockSupportRole`**: IAM role that can allow Hotsock support staff to access your account to triage Hotsock Realtime issues upon your request. **Access is denied by default** with an expired date condition in the assume role trust relationship (which must be set to a future date to grant access) and requires your Hotsock account's external ID.
+- **`HotsockLicensingRole`**: IAM role that allows Hotsock to perform licensing operations and collect usage metrics for Hotsock Realtime metering, scoped with your Hotsock account's external ID.
+- **`HotsockMaximumPermissions`**: IAM managed policy that specifies the maximum permissions needed for Hotsock Realtime, used to grant permissions to `HotsockInstallerRole` and `HotsockSupportRole` and enforced as the mandatory [Permissions Boundary](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html) for all roles created by `HotsockInstallerRole`.
+
+Each role created by the installer is granted the minimal (least-privilege) permissions it actually needs and is _also_ wrapped by the permissions boundary policy, which acts as a guardrail that ensures those roles can never be granted access to anything beyond what is allowed by the boundary policy.
+
+You can further limit permissions using [Service Control Policies (SCPs)](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html) in your AWS Organization, but do so with caution - it could cause Hotsock Realtime functionality to break or cause the installation to fail. Feel free to open a support ticket to confirm your SCP won't cause issues.
+
+:::note
+You only need one `HotsockInstallerPermissions` stack per AWS account for Hotsock Realtime. Running the install command again in the same AWS account reuses the existing stack automatically.
+:::
+
+## Stack outputs and endpoints {/* #stack-outputs-and-endpoints */}
+
+Your installation page at [licensing.hotsock.io](https://licensing.hotsock.io) displays your endpoints and resource ARNs automatically. You can also view them directly in AWS on the root CloudFormation stack's "Outputs" tab.
+
+:::info[Example Stack Outputs Values]
+![Outputs tab items](../../../static/img/screenshots/initial-setup-outputs-tab.png)
+:::
+
+### AutoUpdateInstallation {/* #AutoUpdateInstallation */}
+
+This indicates whether automatic installation updates are currently `enabled` or `disabled`. Automatic updates run once per day when enabled. See [Update Your Installation](./updates.mdx) for details about automatic and manual updates.
+
+### HttpApiSecretKey1ConsoleUrl {/* #HttpApiSecretKey1ConsoleUrl */}
+
+This is the URL where you can find the primary secret key value for API calls to the `PublishHttpApiUrl`. To access the secret value, go to this URL and click the "Show" link by the "Value" label, which will reveal a 40-character secret key that must be used as a Bearer token in the Authorization header of all HTTP API requests.
+
+:::info[Example Output Value]
+![HttpApiSecretKey1ConsoleUrl example output](../../../static/img/screenshots/initial-setup-outputs-HttpApiSecretKey1ConsoleUrl.png)
+:::
+
+### HttpApiSecretKey2ConsoleUrl {/* #HttpApiSecretKey2ConsoleUrl */}
+
+This is the URL where you can find the secondary secret key value for API calls to the `PublishHttpApiUrl`. To access the secret value, go to this URL and click the "Show" link by the "Value" label, which will reveal a 40-character secret key that must be used as a Bearer token in the Authorization header of all HTTP API requests.
+
+This secondary key exists to allow for zero-downtime secret key rotation. You can always use either key. If you want to allow access from more API keys, you can add additional keys to Parameter Store in the `/hotsock/hotsock/90592770-5584-11ee-b651-0ad7a5b44125/http-api-secret-keys` namespace.
+
+:::info[Example Output Value]
+![HttpApiSecretKey2ConsoleUrl example output](../../../static/img/screenshots/initial-setup-outputs-HttpApiSecretKey2ConsoleUrl.png)
+:::
+
+### HttpApiUrl {/* #HttpApiUrl */}
+
+This is the base URL for all HTTP API endpoints. Its format depends on your installation's [HTTP entry point](./http-api-settings.mdx#http-entry-point), which varies by region. Use the complete value as your base URL, including the trailing slash.
+
+:::info[Example Output Value]
+![HttpApiUrl example output](../../../static/img/screenshots/initial-setup-outputs-HttpApiUrl.png)
+:::
+
+### InstallationVersion {/* #InstallationVersion */}
+
+This is the version of this installation.
+
+:::info[Example Output Value]
+![InstallationVersion example output](../../../static/img/screenshots/initial-setup-outputs-InstallationVersion.png)
+:::
+
+### LicensingUrl {/* #LicensingUrl */}
+
+A direct link to [licensing.hotsock.io](https://licensing.hotsock.io) where you can view installation details, monitor usage, and manage billing and licensed AWS accounts.
+
+### MonitoringOverviewDashboardUrl {/* #MonitoringOverviewDashboardUrl */}
+
+The URL of a CloudWatch Dashboard that combines important metrics about your installation in a single place.
+
+This value is blank if the monitoring overview dashboard is disabled.
+
+### PublishFunctionArn {/* #PublishFunctionArn */}
+
+This is the Arn of the Lambda function that your backend systems can use to publish messages using the AWS SDK or from other AWS services (such as EventBridge). This is the recommended way to publish messages from your backend systems.
+
+:::info[Example Output Value]
+![PublishFunctionArn example output](../../../static/img/screenshots/initial-setup-outputs-PublishFunctionArn.png)
+:::
+
+### PublishHttpApiUrl {/* #PublishHttpApiUrl */}
+
+This is the URL that your backend systems uses to publish messages if using HTTP with static API keys. Requests to this URL return a `404` if [HTTP admin APIs](./http-api-settings.mdx#http-admin-apis) are disabled.
+
+:::info[Example Output Value]
+![PublishHttpApiUrl example output](../../../static/img/screenshots/initial-setup-outputs-PublishHttpApiUrl.png)
+:::
+
+### PubSubBusArn {/* #PubSubBusArn */}
+
+This is the Amazon Resource Name (Arn) for the EventBridge event bus that is used for messages published via [pub/sub](../server-api/events.mdx).
+
+:::info[Example Output Value]
+![PubSubBusArn example output](../../../static/img/screenshots/initial-setup-outputs-PubSubBusArn.png)
+:::
+
+### PubSubTopicArn {/* #PubSubTopicArn */}
+
+This is the Amazon Resource Name (Arn) for the SNS topic used for messages published via [pub/sub](../server-api/events.mdx).
+
+:::info[Example Output Value]
+![PubSubTopicArn example output](../../../static/img/screenshots/initial-setup-outputs-PubSubTopicArn.png)
+:::
+
+### WebConsoleHttpUrl {/* #WebConsoleHttpUrl */}
+
+This is a link to your installation's web console where you can debug and test WebSocket auth tokens, connections, subscriptions, and messages.
+
+This URL is public by design. It's a static HTML page that contains no resources that need protection. The `wssUrl` parameter in the URL tells the page where to make WebSocket connections.
+
+:::info[Example Output Value]
+![WebConsoleHttpUrl example output](../../../static/img/screenshots/initial-setup-outputs-WebConsoleHttpUrl.png)
+:::
+
+### WebSocketsAwsWssUrl {/* #WebSocketsAwsWssUrl */}
+
+This is the URL that your clients will use when making WebSocket connections. This URL remains functional regardless of custom domain settings.
+
+:::info[Example Output Value]
+![WebSocketsAwsWssUrl example output](../../../static/img/screenshots/initial-setup-outputs-WebSocketsAwsWssUrl.png)
+:::
+
+### WebSocketsCustomDomainRegionalDomainName {/* #WebSocketsCustomDomainRegionalDomainName */}
+
+If you've enabled a custom domain for your WebSockets endpoint, this is the value that your CNAME or ALIAS record must point to when configuring DNS. See the [custom domains](./custom-domains.mdx) documentation for more details.
+
+This value is blank if a custom domain is not configured.
+
+:::info[Example Output Value]
+![WebSocketsCustomDomainRegionalDomainName example output](../../../static/img/screenshots/initial-setup-outputs-WebSocketsCustomDomainRegionalDomainName.png)
+:::
+
+### WebSocketsCustomDomainRegionalHostedZoneId {/* #WebSocketsCustomDomainRegionalHostedZoneId */}
+
+If you've enabled a custom domain for your WebSockets endpoint, this is the AWS Hosted Zone ID that must be used if configuring an ALIAS record in Route53. This is not needed for a CNAME. See the [custom domains](./custom-domains.mdx) documentation for more details.
+
+This value is blank if a custom domain is not configured.
+
+:::info[Example Output Value]
+![WebSocketsCustomDomainRegionalHostedZoneId example output](../../../static/img/screenshots/initial-setup-outputs-WebSocketsCustomDomainRegionalHostedZoneId.png)
+:::
+
+### WebSocketsCustomDomainWssUrl {/* #WebSocketsCustomDomainWssUrl */}
+
+If you've enabled a custom domain for your WebSockets endpoint, this is the URL that your clients can use when making WebSocket connections (in place of [WebSocketsAwsWssUrl](#WebSocketsAwsWssUrl)).
+
+This value is blank if a custom domain is not configured.
+
+:::info[Example Output Value]
+![WebSocketsCustomDomainWssUrl example output](../../../static/img/screenshots/initial-setup-outputs-WebSocketsCustomDomainWssUrl.png)
+:::
+
+## AWS Services {/* #aws-services */}
+
+A Hotsock Realtime installation configures several AWS resources in your account. This list may not be comprehensive, but should paint the majority of the picture.
+
+Hotsock Realtime aims to use exclusively Serverless services in the purest sense of the word. Running an idle installation of Hotsock Realtime shouldn't cost you anything and you shouldn't need to turn any knobs to scale up or down.
+
+### API Gateway WebSockets {/* #api-gateway-websockets */}
+
+This service manages the WebSocket connections to your clients. Messages are sent to connected clients with Lambda and messages received by connected clients are passed to Lambda by API Gateway.
+
+### Lambda {/* #lambda */}
+
+All logic is run in Lambda using functions written in Go using the `provided.al2023` (Amazon Linux 2023) runtime on `arm64` (Graviton2). It's wicked fast and stable. The best language on the best runtime. :)
+
+Lambda is also the entry-point for all backend-initated messages. It then immediately passes those messages to SQS for further processing.
+
+### Lambda Function URLs & API Gateway HTTP {/* #lambda-function-urls--api-gateway-http */}
+
+The HTTP API and web console are served by Lambda function URLs in most regions. In regions without Lambda function URLs, they're served by an API Gateway HTTP API or REST API instead. You can also choose the [HTTP entry point](./http-api-settings.mdx#http-entry-point) yourself.
+
+### DynamoDB & DynamoDB Streams {/* #dynamodb--dynamodb-streams */}
+
+Any data that needs to be persisted - connection information, channel subscriptions, etc. - is stored in DynamoDB. Hotsock Realtime makes an effort to keep the database lean by expiring/deleting most items once they are no longer needed.
+
+As things are written to the table, changes are sent via DynamoDB Streams to a Lambda function that can act on them and often publish them as events to SNS and/or EventBridge.
+
+### Simple Queue Service (SQS) {/* #simple-queue-service-sqs */}
+
+SQS acts as a buffer for all messages as they arrive. It keeps messages in order and allows them to be processed in batches if they're coming in fast enough.
+
+### Simple Notification Service (SNS) {/* #simple-notification-service-sns */}
+
+Things that happen (events) in Hotsock Realtime are published to SNS and subscribed to by listeners who care about specific types of events (often other Lambda functions). SNS is also used for all Hotsock Realtime internal events.
+
+### EventBridge Event Bus {/* #eventbridge-event-bus */}
+
+Things that happen (events) in Hotsock Realtime can optionally be [published to an EventBridge event bus](../server-api/events.mdx) and subscribed to by various listeners in your applications or by [other AWS services](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-targets.html). You can also use EventBridge [API Destinations](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-api-destinations.html) to send events as webhooks to any HTTP endpoint you wish based on event rules and can transform the request shape to match your target systems.
+
+### EventBridge Scheduler {/* #eventbridge-scheduler */}
+
+Messages can be scheduled for future delivery using [EventBridge Scheduler](https://docs.aws.amazon.com/eventbridge/latest/userguide/using-eventbridge-scheduler.html). When you publish a message with a `scheduleExpression`, Hotsock Realtime creates a one-time schedule that will trigger message delivery at the specified time. This allows you to send messages at precise future timestamps, with optional timezone support.
+
+### Systems Manager Parameter Store {/* #systems-manager-parameter-store */}
+
+If you're using HTTP to publish messages from your backend, the (secret) API keys are stored here. If you're not, you can [disable the HTTP admin APIs](./http-api-settings.mdx#http-admin-apis) that accept these keys.
+
+### CloudWatch {/* #cloudwatch */}
+
+All the logs go here for debugging and you can keep an eye on the health of the stack using metrics, alarms, and dashboards.

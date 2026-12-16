@@ -17,14 +17,19 @@ function Hero() {
       </div>
       <Wrapper>
         <div className="relative lg:w-10/12 mx-auto">
-          <Link
-            to="/blog/message-reactions-and-presence-pubsub"
-            className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-3 py-1 text-xs font-medium text-primary no-underline hover:bg-primary/10 hover:no-underline mb-6"
-          >
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-            Now available · v1.13 message reactions &amp; presence pub/sub
-            <Arrow className="fill-current w-3 h-3" />
-          </Link>
+          <div className="flex flex-wrap items-center justify-center gap-2 mb-6">
+            <span className="inline-flex items-center rounded-full bg-primary px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white">
+              Hotsock Realtime
+            </span>
+            <Link
+              to="/blog/introducing-hotsock-realtime-v1.15"
+              className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-3 py-1 text-xs font-medium text-primary no-underline hover:bg-primary/10 hover:no-underline"
+            >
+              <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+              v1.15 now available · Renamed to Hotsock Realtime
+              <Arrow className="fill-current w-3 h-3" />
+            </Link>
+          </div>
           <h1 className="lg:text-6xl text-4xl font-bold !leading-[1.1] lg:!leading-[1.1] tracking-tight mb-6">
             Real-time WebSockets,{" "}
             <span className="bg-gradient-to-r from-primary to-pink-400 bg-clip-text text-transparent">
@@ -33,11 +38,11 @@ function Hero() {
             , infinitely scalable, installed in minutes.
           </h1>
           <p className="text-lg lg:text-xl !leading-[1.7] lg:!leading-[1.7] max-w-3xl mx-auto text-gray-700 dark:text-gray-300">
-            Hotsock is a production-ready WebSocket messaging service that runs
-            entirely <strong>in your AWS account</strong>. Ship chat, presence,
-            live dashboards, notifications, and collaboration without managing
-            servers, paying per-connection, or handing your data to a third
-            party.
+            Hotsock Realtime is a production-ready WebSocket messaging service
+            that runs entirely <strong>in your AWS account</strong>. Ship chat,
+            presence, live dashboards, notifications, and collaboration without
+            managing servers, paying per-connection, or handing your data to a
+            third party.
           </p>
           <div className="flex flex-col lg:flex-row mt-8 max-lg:space-y-4 lg:space-x-4 w-full items-center justify-center">
             <Link
@@ -46,7 +51,7 @@ function Hero() {
                   size: "lg",
                 },
               )}`}
-              href="/docs/installation/initial-setup/"
+              to="/docs/realtime/installation/initial-setup/"
             >
               <span className="mr-3 group-hover:mr-5 ease-in-out transition-all duration-200">
                 Launch your free installation
@@ -60,7 +65,7 @@ function Hero() {
                   variant: "link",
                 },
               )}`}
-              href="/examples/real-time-chat/"
+              to="/examples/realtime/real-time-chat/"
             >
               <span className="mr-3">See a live demo</span>
             </Link>

@@ -8,20 +8,22 @@ export default function HomepageBanner() {
           <div className="flex items-center flex-1">
             <p className="mb-0 ml-3 font-medium text-white truncate">
               <span className="md:hidden">
-                New in v1.13: message reactions and presence pub/sub!
+                Hotsock Realtime v1.15 is out: new product name &amp; simpler
+                licensing!
               </span>
               <span className="hidden md:inline">
-                New in v1.13: message reactions, presence events on pub/sub, and
-                server-enforced heartbeats!
+                Hotsock is now Hotsock Realtime! v1.15 introduces our new
+                product name, simplified licensing, and prepares Hotsock for
+                what's next.
               </span>
             </p>
           </div>
           <div className="flex-shrink-0 order-3 w-full mt-2 sm:order-2 sm:mt-0 sm:w-auto">
             <Link
-              to="/blog/message-reactions-and-presence-pubsub"
+              to="/blog/introducing-hotsock-realtime-v1.15"
               className="flex items-center justify-center px-4 py-2 text-sm font-medium bg-white border border-transparent rounded-sm shadow-sm text-pink-600 hover:bg-indigo-50"
             >
-              Learn more
+              Read the announcement
             </Link>
           </div>
         </div>

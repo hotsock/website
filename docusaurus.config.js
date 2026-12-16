@@ -5,6 +5,7 @@ const { themes } = require("prism-react-renderer")
 const lightTheme = themes.github
 const darkTheme = themes.dracula
 const { resolve } = require("path")
+const { PRODUCTS } = require("./src/data/products")
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
@@ -13,7 +14,7 @@ const config = {
   },
   title: "Hotsock",
   tagline:
-    "Hotsock is a real-time WebSockets service for your web and mobile applications, fully-managed and self-hosted in your AWS account. ",
+    "Private, serverless developer infrastructure, fully managed and self-hosted in your AWS account.",
   favicon: "img/favicon.svg",
 
   // Set the production url of your site here
@@ -42,11 +43,7 @@ const config = {
       "classic",
       /** @type {import('@docusaurus/preset-classic').Options} */
       ({
-        docs: {
-          path: "docs",
-          sidebarPath: require.resolve("./src/sidebar-docs.js"),
-          editUrl: "https://github.com/hotsock/website/tree/main",
-        },
+        docs: false,
         blog: {
           blogSidebarTitle: "All our posts",
           blogSidebarCount: "ALL",
@@ -76,10 +73,29 @@ const config = {
         },
         items: [
           {
-            type: "doc",
-            docId: "introduction",
+            type: "dropdown",
+            label: "Products",
             position: "left",
+            items: PRODUCTS.map((product) => ({
+              label: product.name,
+              to: product.href,
+            })),
+          },
+          {
+            type: "dropdown",
             label: "Documentation",
+            position: "left",
+            to: "/docs/",
+            items: [
+              {
+                label: "All Documentation",
+                to: "/docs/",
+              },
+              ...PRODUCTS.map((product) => ({
+                label: `${product.name} Docs`,
+                to: product.docsHref,
+              })),
+            ],
           },
           {
             to: "/examples/",
@@ -87,16 +103,9 @@ const config = {
             label: "Examples",
           },
           {
-            to: "/docs/licensing/pricing/",
-            exact: true,
+            to: "/pricing/",
             position: "left",
             label: "Pricing",
-          },
-          {
-            to: "/docs/installation/changelog/",
-            exact: true,
-            position: "left",
-            label: "Changelog",
           },
           {
             to: "/blog/",
@@ -105,11 +114,11 @@ const config = {
           },
           {
             href: "https://licensing.hotsock.io",
-            label: "Licensing Login",
+            label: "Sign In",
             position: "right",
           },
           {
-            href: "https://github.com/hotsock/website",
+            href: "https://github.com/hotsock",
             label: "GitHub",
             position: "right",
           },
@@ -128,18 +137,31 @@ const config = {
               },
             ],
           },
-          {},
-
+          {
+            title: "PRODUCTS",
+            items: PRODUCTS.map((product) => ({
+              label: product.name,
+              to: product.href,
+            })),
+          },
           {
             title: "DEVELOPERS",
             items: [
               {
-                label: "Docs",
+                label: "Documentation",
                 to: "/docs/",
               },
               {
+                label: "Examples",
+                to: "/examples/",
+              },
+              {
+                label: "Realtime Changelog",
+                to: "/docs/realtime/installation/changelog/",
+              },
+              {
                 label: "Support",
-                to: "/docs/licensing/support/",
+                to: "/docs/realtime/licensing/support/",
               },
             ],
           },
@@ -147,8 +169,12 @@ const config = {
             title: "COMPANY",
             items: [
               {
-                label: "Blog",
+                label: "Blog & Updates",
                 to: "/blog/",
+              },
+              {
+                label: "Pricing",
+                to: "/pricing/",
               },
             ],
           },
@@ -191,11 +217,41 @@ const config = {
     [
       "@docusaurus/plugin-content-docs",
       {
-        id: "examples",
-        path: "./src/examples",
-        routeBasePath: "examples",
-        sidebarPath: resolve("./src/sidebar-examples.js"),
+        id: "realtime",
+        path: "docs/realtime",
+        routeBasePath: "docs/realtime",
+        sidebarPath: resolve("./src/sidebar-realtime-docs.js"),
+        editUrl: "https://github.com/hotsock/website/tree/main",
+      },
+    ],
+    [
+      "@docusaurus/plugin-content-docs",
+      {
+        id: "realtime-examples",
+        path: "./src/examples/realtime",
+        routeBasePath: "examples/realtime",
+        sidebarPath: resolve("./src/sidebar-realtime-examples.js"),
         breadcrumbs: false,
+      },
+    ],
+    [
+      "@docusaurus/plugin-client-redirects",
+      {
+        createRedirects(existingPath) {
+          if (
+            existingPath.startsWith("/docs/realtime/") &&
+            existingPath !== "/docs/realtime/"
+          ) {
+            return [existingPath.replace("/docs/realtime/", "/docs/")]
+          }
+          if (
+            existingPath.startsWith("/examples/realtime/") &&
+            existingPath !== "/examples/realtime/"
+          ) {
+            return [existingPath.replace("/examples/realtime/", "/examples/")]
+          }
+          return undefined
+        },
       },
     ],
     async function tailwindPlugin(_context, _options) {

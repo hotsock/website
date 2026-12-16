@@ -12,7 +12,7 @@ Hotsock v1.10 is here with **channel aliases** for cleaner client-side channel n
 
 ### Channel aliases {/* #channel-aliases */}
 
-The new [`alias`](/docs/connections/claims/#channels.alias) channel claim lets you define a friendly name that clients can use instead of the real channel name. This is great when your channel names contain dynamic IDs or internal naming conventions that you'd rather not expose to clients.
+The new [`alias`](/docs/realtime/connections/claims/#channels.alias) channel claim lets you define a friendly name that clients can use instead of the real channel name. This is great when your channel names contain dynamic IDs or internal naming conventions that you'd rather not expose to clients.
 
 For example, say you have a channel named `user.83f29a` for a specific user. You can assign an alias of `"user"` so the client never needs to know the real channel name:
 
@@ -61,13 +61,13 @@ Since the last feature post covered v1.7, here's a quick recap of what's shipped
 
 #### Stored message querying (v1.8) {/* #stored-message-querying-v18 */}
 
-You can now [query stored messages](/docs/installation/changelog/#v1.8.0) by channel and event name, sorted by timestamp. This is backed by a DynamoDB global secondary index (GSI) that can be enabled or disabled per installation.
+You can now [query stored messages](/docs/realtime/installation/changelog/#v1.8.0) by channel and event name, sorted by timestamp. This is backed by a DynamoDB global secondary index (GSI) that can be enabled or disabled per installation.
 
 v1.8 also added `connectionId`, `sourceIp`, `userAgent`, and `trigger` metadata to stored messages and pub-sub events, making it easier to trace where a message originated.
 
 #### Revamped Web Console (v1.9) {/* #revamped-web-console-v19 */}
 
-The [Web Console](/docs/server-api/web-console/) got a full refresh in v1.9 with JSON syntax highlighting, message filtering, improved mobile support, and a full-viewport layout. It's also been updated to [hotsock-js v1.3.0](https://github.com/hotsock/hotsock-js/releases/tag/v1.3.0) in v1.10, which includes support for channel aliases.
+The [Web Console](/docs/realtime/server-api/web-console/) got a full refresh in v1.9 with JSON syntax highlighting, message filtering, improved mobile support, and a full-viewport layout. It's also been updated to [hotsock-js v1.3.0](https://github.com/hotsock/hotsock-js/releases/tag/v1.3.0) in v1.10, which includes support for channel aliases.
 
 #### Overhauled CloudWatch Dashboard (v1.8) {/* #overhauled-cloudwatch-dashboard-v18 */}
 
@@ -75,4 +75,4 @@ The built-in CloudWatch Dashboard has been completely overhauled with version in
 
 ### Wrapping up {/* #wrapping-up */}
 
-Existing installations with auto-update enabled are already running v1.10 and have access to these features today. Other installations can be [manually updated](/docs/installation/updates/#manually-update-installation) at any time. A [full changelog](/docs/installation/changelog/#v1.10.0) is available with the complete list of changes included in these releases.
+Existing installations with auto-update enabled are already running v1.10 and have access to these features today. Other installations can be [manually updated](/docs/realtime/installation/updates/#manually-update-installation) at any time. A [full changelog](/docs/realtime/installation/changelog/#v1.10.0) is available with the complete list of changes included in these releases.

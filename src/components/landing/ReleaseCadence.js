@@ -5,6 +5,22 @@ import Arrow from "../../icons/arrow"
 
 const RELEASES = [
   {
+    version: "v1.15",
+    date: "December 2026",
+    title: "Hotsock Realtime & simplified licensing",
+    summary:
+      "Renamed to Hotsock Realtime with dual-published CloudFormation templates, parameterless licensing, and periodic license check-in.",
+    href: "/blog/introducing-hotsock-realtime-v1.15",
+  },
+  {
+    version: "v1.14",
+    date: "November 2026",
+    title: "11 more AWS regions & HTTP API settings",
+    summary:
+      "Added 11 AWS regions (32 total), configurable HTTP entry points, optional HTTP admin API disablement, and dead-letter queue retries.",
+    href: "/docs/realtime/installation/changelog/#v1.14.0",
+  },
+  {
     version: "v1.13",
     date: "May 2026",
     title: "Message reactions & presence pub/sub",
@@ -26,7 +42,7 @@ const RELEASES = [
     title: "Regex patterns in claims",
     summary:
       "Go regex support for channel and event name claims, with friendlier errors.",
-    href: "/docs/installation/changelog/#v1.11.0",
+    href: "/docs/realtime/installation/changelog/#v1.11.0",
   },
   {
     version: "v1.10",
@@ -35,22 +51,6 @@ const RELEASES = [
     summary:
       "Friendly client-side channel names and automatic fan-out past 250 subscribers.",
     href: "/blog/channel-aliases-and-large-channel-fan-out",
-  },
-  {
-    version: "v1.9",
-    date: "February 2026",
-    title: "Fresh web console",
-    summary:
-      "JSON syntax highlighting, mobile-friendly layout, message filtering, 1MB pub/sub.",
-    href: "/docs/installation/changelog/#v1.9.0",
-  },
-  {
-    version: "v1.8",
-    date: "October 2025",
-    title: "Message history & tracing",
-    summary:
-      "Query stored messages by channel and event, with connection/source metadata attached.",
-    href: "/docs/installation/changelog/#v1.8.0",
   },
 ]
 
@@ -61,7 +61,7 @@ function ReleaseCadence() {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div className="max-w-2xl">
             <p className="text-primary text-sm font-semibold uppercase tracking-wider mb-3">
-              Shipping every month
+              Hotsock Realtime Releases
             </p>
             <h2 className="text-3xl lg:text-5xl font-bold tracking-tight mb-4">
               Active, steady, backwards-compatible
@@ -72,7 +72,7 @@ function ReleaseCadence() {
             </p>
           </div>
           <Link
-            to="/docs/installation/changelog/"
+            to="/docs/realtime/installation/changelog/"
             className="inline-flex items-center gap-2 text-primary font-medium no-underline hover:no-underline hover:gap-3 transition-all"
           >
             View full changelog

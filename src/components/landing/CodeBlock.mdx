@@ -4,29 +4,11 @@
   }`}
 >
 
-```text
-aws cloudformation create-stack \
-  --stack-name HotsockInstallerPermissions \
-  --template-url https://hotsock-stack-templates-us-west-2.s3.us-west-2.amazonaws.com/installer-permissions.yml \
-  --capabilities CAPABILITY_NAMED_IAM \
-  --tags Key=hotsock:service,Value=Hotsock
-```
-
-</div>
-
-<div
-  className={`w-full  flex-col icem !max-w-full min-w-full ${
-    props.tab === 0 ? "flex" : "hidden"
-  }`}
->
-
-```text
-aws cloudformation create-stack \
-  --stack-name Hotsock \
-  --template-url https://hotsock-stack-templates-${AWS_REGION}.s3.${AWS_REGION}.amazonaws.com/hotsock-v1.x.yml \
-  --capabilities CAPABILITY_NAMED_IAM CAPABILITY_AUTO_EXPAND \
-  --role-arn arn:aws:iam::$(aws sts get-caller-identity --query "Account" --output text):role/hotsock/HotsockInstallerRole \
-  --tags Key=hotsock:service,Value=Hotsock
+```bash
+curl -fsSL https://raw.githubusercontent.com/hotsock/realtime-installer-permissions/main/install.sh | bash -s -- \
+  --region us-east-1 \
+  --external-id hsx_... \
+  --token hst_...
 ```
 
 </div>

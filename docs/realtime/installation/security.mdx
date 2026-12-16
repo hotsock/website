@@ -1,0 +1,25 @@
+# Security
+
+A foundational principle of Hotsock Realtime is its focus on privacy and data security. Your data is yours alone. By design, it's private to you.
+
+## Access {/* #access */}
+
+You decide who has access to your data. Data moves through various AWS services in your account, but Hotsock staff cannot access it.
+
+All Hotsock-created roles use the principle of least-privilege, ensuring only a particular service can assume that role and the role only has permissions to do the specific things it needs and nothing more.
+
+For licensing purposes, Hotsock systems can assume the `HotsockLicensingRole` in your account using your Hotsock account's unique external ID (`sts:ExternalId`). That role only has permissions to invoke licensing-specific Lambda functions and gather usage metrics for metering.
+
+For support purposes, you can request that Hotsock staff assume the `HotsockSupportRole` in your account to help with issues. In this case, we would be able to access your data. **However, our ability to assume this role is disabled by default** (gated by both an expired date condition and your account's external ID) and only you can explicitly grant it. [Learn more](../licensing/support.mdx)
+
+### API keys {/* #api-keys */}
+
+Each installation has a pair of static API keys that can [publish messages](../server-api/publish-messages.mdx#publish-with-http-url) and read [channel info and storage](../server-api/channels.mdx) over HTTP. If your backend publishes with [Lambda](../server-api/publish-messages.mdx#publish-with-lambda) and IAM permissions instead, you can [disable HTTP admin APIs](./http-api-settings.mdx#http-admin-apis) so these keys can't be used at all.
+
+## Encryption {/* #encryption */}
+
+As data moves between AWS services and out to the Internet from your Hotsock Realtime installation, all data is encrypted in transit and at rest.
+
+AWS provides service-level encryption options with service-managed encryption, KMS keys managed by AWS, or KMS keys managed by customers.
+
+At this time, Hotsock Realtime uses either service-managed or AWS-managed KMS keys. Customer Managed Keys (CMKs) are not currently supported, though this is on our roadmap for the future.

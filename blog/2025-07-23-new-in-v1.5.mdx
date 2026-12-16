@@ -40,7 +40,7 @@ Specify a timezone for your scheduled messages using the optional `scheduleExpre
 }
 ```
 
-For client-initiated scheduled messages, you'll need to grant permission using the [`scheduleBefore`](/docs/connections/claims/#channels.messages.scheduleBefore) claim in addition to the [`publish`](/docs/connections/claims/#channels.messages.publish) claim, where the value is a Unix timestamp for the furthest out in time that the client is allowed to schedule messages:
+For client-initiated scheduled messages, you'll need to grant permission using the [`scheduleBefore`](/docs/realtime/connections/claims/#channels.messages.scheduleBefore) claim in addition to the [`publish`](/docs/realtime/connections/claims/#channels.messages.publish) claim, where the value is a Unix timestamp for the furthest out in time that the client is allowed to schedule messages:
 
 ```json
 {
@@ -62,18 +62,18 @@ Note that this feature currently supports **one-time scheduled messages only** -
 
 ### Web console improvements {/* #web-console-improvements */}
 
-The [web console](/docs/server-api/web-console/) has received several useful updates to improve your debugging and testing experience.
+The [web console](/docs/realtime/server-api/web-console/) has received several useful updates to improve your debugging and testing experience.
 
 #### Send messages via HTTP API {/* #send-messages-via-http-api */}
 
-You can now **send both standard and raw messages directly from the web console** using the [client HTTP API](/docs/connections/client-http-api/). This makes it easier to test message publishing without needing to write custom client code or use external tools.
+You can now **send both standard and raw messages directly from the web console** using the [client HTTP API](/docs/realtime/connections/client-http-api/). This makes it easier to test message publishing without needing to write custom client code or use external tools.
 
 The console provides interface options for both message types, allowing you to quickly test your channel permissions, message formatting, and subscriber delivery.
 
 #### Message timestamps {/* #message-timestamps */}
 
-The [web console](/docs/server-api/web-console/) now **displays timestamps alongside each message** with millisecond precision, so you can see exactly when messages were sent or received. This is particularly helpful when debugging message timing issues or understanding the sequence of events in your channels.
+The [web console](/docs/realtime/server-api/web-console/) now **displays timestamps alongside each message** with millisecond precision, so you can see exactly when messages were sent or received. This is particularly helpful when debugging message timing issues or understanding the sequence of events in your channels.
 
 ### Wrapping up {/* #wrapping-up */}
 
-Existing installations with auto-update enabled are already running v1.5 and have access to these features today. Other installations can be [manually updated](/docs/installation/updates/#manually-update-installation) at any time. A [full changelog](/docs/installation/changelog/#v1.5.0) is available with the complete list of changes included in this release.
+Existing installations with auto-update enabled are already running v1.5 and have access to these features today. Other installations can be [manually updated](/docs/realtime/installation/updates/#manually-update-installation) at any time. A [full changelog](/docs/realtime/installation/changelog/#v1.5.0) is available with the complete list of changes included in this release.

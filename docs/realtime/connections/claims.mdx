@@ -1,0 +1,1001 @@
+---
+sidebar_label: Claims
+toc_max_heading_level: 4
+---
+
+# Claims
+
+When issuing a JWT, you're allowing the recipient of the token to connect to the WebSocket, access channels and perform operations on the WebSocket, or both. By design, Hotsock Realtime has minimal global configuration and allows as much as possible to be specified per-token using signed JWT claims.
+
+At minimum, a token must have an [`exp`](#exp) claim specifying when the token expires and a [`scope`](#scope) claim indicating where the the token can be used. If your installation requires a particular [`aud`](#aud) audience and/or [`iss`](#iss) issuer claim, these must be specified as well. The following minimal token claims allow connecting to the WebSocket (assuming `1686011549` is a Unix timestamp in the future).
+
+```json
+{
+  "exp": 1686011549,
+  "scope": "connect"
+}
+```
+
+## `aud` - Audience {/* #aud */}
+
+`String` or `Array[String]` (optional, recommended) - The audience claim is [optionally required by `TokenAudienceParameter`](./authentication.mdx#update-the-stack) when installing or updating the Hotsock stack. If enabled, every issued token must include it with the value set in the installation settings. Its purpose is to ensure that tokens issued by the same signer are not used across multiple services unintentionally.
+
+If you sign Hotsock tokens with a single key across multiple installations for scaling, tenancy, locality, or data residency requirements, requiring a unique `aud` claim per installation ensures that the user of the key cannot use the key on another tenant's Hotsock installation.
+
+```json
+{
+  "aud": "hotsock-us-east-1"
+}
+```
+
+Per the JWT spec, `aud` can also be an array of audiences, where the installation's `TokenAudienceParameter` must match any one of the supplied audiences.
+
+```json
+{
+  "aud": ["hotsock-us-east-1", "hotsock-eu-west-2"]
+}
+```
+
+## `channels` {/* #channels */}
+
+`Object` (optional) - The `channels` claim specifies the channel permissions granted and channel directives assigned to this connection. Each object key is the name of a channel and can include asterisks (\*) anywhere in the string to denote wildcards. Keys can also use the `#regex:` prefix to specify a regular expression pattern for matching channel names. Each object value is another object with the settings for that channel or channel pattern.
+
+The following grants subscribe access to any channel with the prefix `account.123.` and the channel named `user.456`.
+
+```json
+{
+  // highlight-next-line
+  "channels": {
+    "account.123.*": {
+      "subscribe": true
+    },
+    "user.456": {
+      "subscribe": true
+    }
+  }
+}
+```
+
+For wildcards that overlap, any explicit `false` is used as the value and cannot be overridden, regardless of the order that they are specified. In the following example, the connection can subscribe to `chat.*` (`chat.123`, `chat.everyone`, etc), but not `chat.admin`.
+
+```json
+{
+  // highlight-next-line
+  "channels": {
+    "chat.admin": {
+      "subscribe": false
+    },
+    "chat.*": {
+      "subscribe": true
+    }
+  }
+}
+```
+
+#### Regex patterns {/* #channels--regex */}
+
+In addition to wildcards, channel keys can use the `#regex:` prefix to specify a [Go regular expression](https://pkg.go.dev/regexp/syntax) pattern. This enables fine-grained permission control for dynamically-named channels where wildcards are not precise enough.
+
+The following grants subscribe access to any channel where the name starts with `org.` followed by one or more digits.
+
+```json
+{
+  // highlight-next-line
+  "channels": {
+    "#regex:^org\\.[0-9]+$": {
+      "subscribe": true
+    }
+  }
+}
+```
+
+Regex patterns are compiled and validated when the token is parsed. Invalid patterns cause the token to be rejected. Regex patterns follow the same precedence rules as wildcards — an explicit `false` from any matching pattern always wins.
+
+:::info
+Regex patterns cannot have an [`alias`](#channels.alias) or [`autoSubscribe`](#channels.autoSubscribe) defined on them, just like wildcard patterns.
+:::
+
+Each object inside the channels object accepts [`alias`](#channels.alias), [`autoSubscribe`](#channels.autoSubscribe), [`getInfo`](#channels.getInfo), [`historyStart`](#channels.historyStart), [`messages`](#channels.messages), [`omitFromSubCount`](#channels.omitFromSubCount), [`storage`](#channels.storage), [`subscribe`](#channels.subscribe), and [`umdUpdate`](#channels.umdUpdate) attributes.
+
+### `alias` {/* #channels.alias */}
+
+`String` (optional) - Defines a friendly name that clients can use instead of the real channel name when subscribing, unsubscribing, and publishing messages. This is useful for hiding internal channel naming from clients or providing stable client-side references when channel names contain dynamic IDs.
+
+The following allows the client to subscribe to `"user"` instead of `"user.123"`.
+
+```json
+{
+  "channels": {
+    "user.123": {
+      // highlight-next-line
+      "alias": "user",
+      "subscribe": true
+    }
+  }
+}
+```
+
+Key behaviors:
+
+- Works in both `connect` and `subscribe` scoped tokens.
+- If the same channel has an alias in both a connect token and a subscribe token, the subscribe token alias takes precedence (matching `uid`/`umd` precedence).
+- Cannot be used on wildcard channel entries.
+- Must be a valid channel name (no spaces, asterisks, or `#` characters).
+- Cannot duplicate another alias or collide with an actual channel name in the same token.
+- If the client sends a name that matches an alias, it resolves to the real channel. If it matches a real channel name directly, the real name takes priority.
+
+The alias appears in `meta.channelAlias` on `hotsock.subscribed` and `hotsock.unsubscribed` response messages. The alias is stored on the subscription, so unsubscribe responses include it regardless of whether the client uses the alias or the real channel name.
+
+```json
+{
+  "event": "hotsock.subscribed",
+  "channel": "user.123",
+  "data": {},
+  // highlight-start
+  "meta": { "channelAlias": "user", "uid": null, "umd": null }
+  // highlight-end
+}
+```
+
+```json
+{
+  "event": "hotsock.unsubscribed",
+  "channel": "user.123",
+  "data": {},
+  // highlight-start
+  "meta": { "channelAlias": "user", "uid": null, "umd": null }
+  // highlight-end
+}
+```
+
+### `autoSubscribe` {/* #channels.autoSubscribe */}
+
+`Boolean` (optional) - When set to `true`, automatically subscribes to this channel upon a successful connection without requiring a separate subscribe request. This claim is supported for connect-scoped tokens only and non-wildcard (`*`) channel directives only. Default is `false`.
+
+The following automatically subscribes to the "user.123" channel once connected.
+
+```json
+{
+  "channels": {
+    "user.123": {
+      // highlight-next-line
+      "autoSubscribe": true
+    }
+  },
+  "scope": "connect"
+}
+```
+
+When the connection succeeds, the connection will receive a `hotsock.subscribed` message containing `"autoSubscribed":true` in its `data` payload.
+
+```json
+{
+  "event": "hotsock.subscribed",
+  "channel": "user.123",
+  // highlight-next-line
+  "data": { "autoSubscribed": true },
+  "meta": { "uid": null, "umd": null }
+}
+```
+
+Some situations where this is particularly useful:
+
+- When a connection _always_ needs to be subscribed to a given channel. For example, if user-specific messages are always published to a channel dedicated to that user and that channel name is known when the connection initiates, the client can skip the subscribe step and doesn't even need to know the name of the channel - they can just listen for expected event types.
+- When you need server-enforced presence management. With `autoSubscribe` enabled on a presence channel, you ensure presence is detected immediately when the client connects.
+
+:::tip
+If using `autoSubscribe` on a [presence](../channels/presence.mdx) channel, be sure to include a [`uid`](#uid) claim (required for presence), otherwise the connection will receive a `PRESENCE_CHANNEL_USER_ID_REQUIRED` subscribe error message once connected.
+:::
+
+### `getInfo` {/* #channels.getInfo */}
+
+`Boolean` (optional) - Controls whether this connection can retrieve channel info (subscription count and, for presence channels, the deduplicated member list) via the Client HTTP API [`connection/getChannelInfo`](./client-http-api.mdx#connection/getChannelInfo) endpoint. An active channel subscription is not required. Default is `false`.
+
+```json
+{
+  "channels": {
+    "presence.chat": {
+      // highlight-next-line
+      "getInfo": true
+    }
+  }
+}
+```
+
+### `historyStart` {/* #channels.historyStart */}
+
+`NumericDate` (optional) - Allows the connection to make HTTP API requests to load past messages stored on the channel prior to the time when the current connection's channel subscription was created, where the specified time is the oldest retrievable message. If supplied, the history start time must be expressed as a Unix timestamp - the number of seconds since the Unix epoch. By default, stored message retreval is limited to messages that were published during the lifetime of the active channel subscription.
+
+The following allows retieving stored messages going back to `2024-10-11 00:00:00 UTC` (inclusive), which is `1728604800` as a Unix timestamp.
+
+```json
+{
+  "channels": {
+    "mychannel": {
+      // highlight-next-line
+      "historyStart": 1728604800,
+      "subscribe": true
+    }
+  }
+}
+```
+
+If you wanted to allow access to the entire message history of a channel without specifying a particular time, setting `historyStart` to `0` will do the trick.
+
+### `messages` {/* #channels.messages */}
+
+`Object` (optional) - Manages the permissions and directives for client-initiated messages that are published directly to the WebSocket on the channel(s) for the specified events. Each object key is the name of an event and can include asterisks (\*) anywhere in the string to denote wildcards. Keys can also use the `#regex:` prefix to specify a regular expression pattern for matching event names. Each object value is another object with the settings for that event or event pattern.
+
+Each object inside the messages object accepts [`broadcast`](#channels.messages.broadcast), [`echo`](#channels.messages.echo), [`emitPubSubEvent`](#channels.messages.emitPubSubEvent), [`publish`](#channels.messages.publish), [`react`](#channels.messages.react), [`scheduleBefore`](#channels.messages.scheduleBefore), and [`store`](#channels.messages.store) attributes.
+
+#### Regex patterns {/* #channels.messages--regex */}
+
+In addition to wildcards, event keys can use the `#regex:` prefix to specify a [Go regular expression](https://pkg.go.dev/regexp/syntax) pattern. This enables fine-grained permission control for event names where wildcards are not precise enough.
+
+The following allows the connection to publish `move` events and any event matching the pattern `action.{digits}` on the "game.123" channel.
+
+```json
+{
+  "channels": {
+    "game.123": {
+      "subscribe": true,
+      "messages": {
+        "move": {
+          "publish": true
+        },
+        // highlight-next-line
+        "#regex:^action\\.[0-9]+$": {
+          "publish": true
+        }
+      }
+    }
+  }
+}
+```
+
+Regex patterns in event keys are compiled and validated when the token is parsed. Invalid patterns cause the token to be rejected. Regex patterns follow the same precedence rules as wildcards — an explicit `false` from any matching pattern always wins.
+
+#### `broadcast` {/* #channels.messages.broadcast */}
+
+`Boolean` (optional) - Controls whether this connection can publish client-initiated messages to the channel for the specified event without requiring the connection be subscribed to the chnanel. If a client should only send messages to the channel while subscribed, use [`publish`](#channels.messages.publish). `publish` _must not_ be explicitly set to `false` for this to have any effect. Only relevant for connect-scoped tokens, has no effect in subscribe tokens. Default is `false`.
+
+The following allows publishing messages on the "mychannel" channel with the "client-stats.\*" event name prefix, even when not subscribed to the channel and even when not allowed to subscribe.
+
+```json
+{
+  "scope": "connect",
+  "channels": {
+    "mychannel": {
+      "messages": {
+        "client-stats.*": {
+          // highlight-next-line
+          "broadcast": true
+        }
+      }
+    }
+  }
+}
+```
+
+:::info
+Priority rules for `broadcast` and `publish`:
+
+- `broadcast: true` (publish omitted): Allow publishing messages whether subscribed to the channel or not.
+- `broadcast: false`, `publish: true`: Deny publishing messages when not subscribed, allow when subscribed.
+- `publish: true` (broadcast omitted): Deny publishing messages when not subscribed, allow when subscribed.
+- `broadcast: true`, `publish: false`: Deny any message publishing - `publish` takes precedence
+  :::
+
+#### `echo` {/* #channels.messages.echo */}
+
+`Boolean` (optional) - If [publish](#channels.messages.publish) is permitted for this channel and event, the `echo` attribute specifies whether or not this connection that is sending these messages will receive a copy of the message on the channel. Default is `false`. Has no effect if `publish` resolves to `false`.
+
+In the following example, a copy of all `chat` client event messages will be sent to all subscribers, including the sender. `is-typing` client event messages will be sent to all other subscribers, but the sender will not receive a copy.
+
+```json
+{
+  "channels": {
+    "mychannel": {
+      "subscribe": true,
+      "messages": {
+        "is-typing": {
+          "publish": true,
+          // highlight-next-line
+          "echo": false
+        },
+        "chat": {
+          "publish": true,
+          // highlight-next-line
+          "echo": true
+        }
+      }
+    }
+  }
+}
+```
+
+#### `emitPubSubEvent` {/* #channels.messages.emitPubSubEvent */}
+
+`Boolean` (optional) - If [client-initiated messages](#channels.messages.publish) are permitted for this channel and event, the `emitPubSubEvent` attribute specifies whether or not these events will trigger a [backend pub/sub event to SNS/EventBridge](../server-api/events.mdx). Default is `false`. Has no effect if `publish` resolves to `false`. Also has no effect if both SNS and EventBridge events are disabled globally.
+
+In the following example, `chat` client event messages will trigger server-side pub/sub events. `is-typing` client event messages will not.
+
+```json
+{
+  "channels": {
+    "mychannel": {
+      "subscribe": true,
+      "messages": {
+        "is-typing": {
+          "publish": true
+        },
+        "chat": {
+          "echo": true,
+          // highlight-next-line
+          "emitPubSubEvent": true
+        }
+      }
+    }
+  }
+}
+```
+
+#### `publish` {/* #channels.messages.publish */}
+
+`Boolean` (optional) - Controls whether this connection can publish client-initiated messages to the channel for the specified event when subscribed to the channel. If a client needs to send a message to a channel while unsubscribed, use [`broadcast`](#channels.messages.broadcast). Default is `false`.
+
+The following allows this connection to subscribe to the channel "mychannel" and publish client-initiated messages with the "is-typing" event name.
+
+```json
+{
+  "channels": {
+    "mychannel": {
+      "subscribe": true,
+      "messages": {
+        "is-typing": {
+          // highlight-next-line
+          "publish": true
+        }
+      }
+    }
+  }
+}
+```
+
+Wildcards are supported in event names using asterisks (\*). The following allows the connection to send _any_ event on "mychannel".
+
+```json
+{
+  "channels": {
+    "mychannel": {
+      "subscribe": true,
+      "messages": {
+        "*": {
+          // highlight-next-line
+          "publish": true
+        }
+      }
+    }
+  }
+}
+```
+
+:::warning
+Be careful with wildcard permissions for client initiated events!
+
+In the following example, since `chat.*` includes `chat.admin`, this connection would be able to publish any event to the `chat.admin` channel, even though they're not able to subscribe to its messages. In this case it would probably be best to name the `chat.admin` channel differently to ensure permissions to it are never expanded unintentionally.
+
+```json
+{
+  "channels": {
+    "chat.admin": {
+      "subscribe": false
+    },
+    "chat.*": {
+      "subscribe": true,
+      "messages": {
+        "*": {
+          "publish": true
+        }
+      }
+    }
+  }
+}
+```
+
+:::
+
+#### `react` {/* #channels.messages.react */}
+
+`Boolean` or `Array[String]` (optional) - Controls whether this connection can add or remove reactions on stored messages that match this event pattern. Reactions require an active channel subscription and a [`uid`](#uid) on the connection. Default is `false`.
+
+When set to `true`, any reaction value is permitted. When set to an array of strings, only reaction values in the list are allowed. An explicit `false` denies reactions.
+
+When a reaction is added or removed, all channel subscribers receive a `hotsock.messageReactionAdded` or `hotsock.messageReactionRemoved` message in real-time. Reaction counts are included in [`listMessages`](./client-http-api.mdx#connection/listMessages) responses, and individual reactions can be listed with [`listReactions`](./client-http-api.mdx#connection/listReactions).
+
+The following allows any reaction on `chat` messages in the "mychannel" channel:
+
+```json
+{
+  "channels": {
+    "mychannel": {
+      "subscribe": true,
+      "messages": {
+        "chat": {
+          "publish": true,
+          "echo": true,
+          "store": 31536000,
+          // highlight-next-line
+          "react": true
+        }
+      }
+    }
+  }
+}
+```
+
+To restrict to specific reactions, pass an array:
+
+```json
+{
+  "channels": {
+    "mychannel": {
+      "subscribe": true,
+      "messages": {
+        "chat": {
+          "publish": true,
+          "store": 31536000,
+          // highlight-next-line
+          "react": ["thumbsup", "heart", "laugh"]
+        }
+      }
+    }
+  }
+}
+```
+
+To add a reaction, send a `hotsock.messageReaction` message on the WebSocket:
+
+```
+> {"event":"hotsock.messageReaction", "channel":"mychannel", "data":{"messageId":"01JA3S0TNEC2QBYMZRBMCEXGNW", "reaction":"thumbsup", "action":"add"}}
+```
+
+To remove a reaction:
+
+```
+> {"event":"hotsock.messageReaction", "channel":"mychannel", "data":{"messageId":"01JA3S0TNEC2QBYMZRBMCEXGNW", "reaction":"thumbsup", "action":"remove"}}
+```
+
+All channel subscribers receive the reaction event:
+
+```
+< {"id":"01JB4K7M2N...","event":"hotsock.messageReactionAdded","channel":"mychannel","data":{"messageId":"01JA3S0TNEC2QBYMZRBMCEXGNW","reaction":"thumbsup","action":"add"},"meta":{"uid":"Jim","umd":null}}
+```
+
+Reaction data must not be blank, must be no more than 100 bytes, and must not contain number signs (`#`). Reactions can be emoji characters, Slack-style colon-wrapped strings like `:thumbsup:`, or any other short string.
+
+:::info
+Reactions can only be added to stored messages (messages published with a [`store`](#channels.messages.store) TTL). The target message must exist and not be expired. Each user can have one reaction per reaction value per message.
+:::
+
+Also available via the Client HTTP API at [`connection/publishMessage`](./client-http-api.mdx#connection/publishMessage) using `"event": "hotsock.messageReaction"` with the reaction payload as `data`, or via the server-side [Lambda](../server-api/publish-messages.mdx#publish-with-lambda) and [HTTP URL](../server-api/publish-messages.mdx#publish-with-http-url) publish APIs.
+
+#### `scheduleBefore` {/* #channels.messages.scheduleBefore */}
+
+`NumericDate` (optional) - If [client-initiated message publishing](#channels.messages.publish) is permitted for this channel and event, the `scheduleBefore` attribute specifies the furthest out future time that this connection can schedule messages for delivery. If supplied, the schedule before time must be expressed as a Unix timestamp - the number of seconds since the Unix epoch. By default, or if `scheduleBefore` is provided as `0` or any timestamp in the past, scheduled message publishing is not permitted.
+
+The following allows publishing "reminder" event messages to "mychannel" with scheduling permitted up to `2025-12-31 23:59:59 UTC` (which is `1735689599` as a Unix timestamp).
+
+```json
+{
+  "channels": {
+    "mychannel": {
+      "messages": {
+        "reminder": {
+          "publish": true,
+          // highlight-next-line
+          "scheduleBefore": 1735689599
+        }
+      }
+    }
+  }
+}
+```
+
+#### `store` {/* #channels.messages.store */}
+
+`Integer` (optional) - If [client-initiated message publishing](#channels.messages.publish) is permitted for this channel, the `store` attribute specifies the number of seconds that written messages from this connection are retained in the database after being sent. `0` is the default if unspecified, which does not store the message. `-1` keeps messages forever. The highest number you can specify here is `3155695200`, roughly 100 years.
+
+The following allows sending ephemeral "is-typing" events and saved "chat" events to "mychannel", storing each "chat" message for about 1 year (365 days \* 24 hours \* 60 minutes \* 60 seconds) = 31,536,000 seconds.
+
+```json
+{
+  "channels": {
+    "mychannel": {
+      "messages": {
+        "is-typing": {
+          "publish": true
+        },
+        "chat": {
+          "publish": true,
+          // highlight-next-line
+          "store": 31536000
+        }
+      }
+    }
+  }
+}
+```
+
+### `storage` {/* #channels.storage */}
+
+`Object` (optional) - Manages the permissions and directives for per-key persistent storage on the channel(s). Each object key is the name of a storage key and can include asterisks (\*) anywhere in the string to denote wildcards. Keys can also use the `#regex:` prefix to specify a regular expression pattern for matching storage key names. Each object value is another object with the settings for that storage key or key pattern.
+
+Storage keys must not be blank, must be no more than 128 characters, and must not contain spaces, asterisks (`*`), number signs (`#`), or commas (`,`).
+
+Each object inside the storage object accepts [`emitPubSubEvent`](#channels.storage.emitPubSubEvent), [`get`](#channels.storage.get), [`observe`](#channels.storage.observe), [`scheduleBefore`](#channels.storage.scheduleBefore), [`set`](#channels.storage.set), and [`store`](#channels.storage.store) attributes.
+
+The following grants observe on the `settings` storage key storage key with the `settings.` prefix and `observe`, `get`, and `set` access to a key named `status` on the "mychannel" channel.
+
+```json
+{
+  "channels": {
+    "mychannel": {
+      "subscribe": true,
+      // highlight-start
+      "storage": {
+        "settings": {
+          "observe": true
+        },
+        "status": {
+          "observe": true,
+          "get": true,
+          "set": true
+        }
+      }
+      // highlight-end
+    }
+  }
+}
+```
+
+#### `emitPubSubEvent` {/* #channels.storage.emitPubSubEvent */}
+
+`Boolean` (optional) - If [`set`](#channels.storage.set) is permitted for matching storage keys, the `emitPubSubEvent` attribute specifies whether or not storage writes from this connection will trigger a [`hotsock.channelStorageUpdated`](../server-api/events.mdx#hotsock.channelStorageUpdated) [backend pub/sub event to SNS/EventBridge](../server-api/events.mdx). Default is `false`. Has no effect if `set` resolves to `false`. Also has no effect if both SNS and EventBridge events are disabled globally. If more than one key pattern matches a storage key, an explicit `false` from any matching pattern wins.
+
+```json
+{
+  "channels": {
+    "mychannel": {
+      "subscribe": true,
+      "storage": {
+        "status": {
+          "set": true,
+          // highlight-next-line
+          "emitPubSubEvent": true
+        }
+      }
+    }
+  }
+}
+```
+
+#### `get` {/* #channels.storage.get */}
+
+`Boolean` (optional) - Controls whether this connection can read the current value of matching storage keys on the channel using a `hotsock.channelStorageGet` message. The response is a `hotsock.channelStorageData` message containing the key, value, and metadata of the last writer. An active channel subscription is not required — connect token permissions alone are sufficient. Default is `false`.
+
+```json
+{
+  "channels": {
+    "mychannel": {
+      "subscribe": true,
+      "storage": {
+        "config": {
+          // highlight-next-line
+          "get": true
+        }
+      }
+    }
+  }
+}
+```
+
+Sending a `hotsock.channelStorageGet` message on the WebSocket:
+
+```
+> {"event":"hotsock.channelStorageGet", "channel":"mychannel", "key":"config"}
+```
+
+The response is a `hotsock.channelStorageData` message:
+
+```
+< {"event":"hotsock.channelStorageData","channel":"mychannel","key":"config","data":{"theme":"dark"},"meta":{"uid":"12345","umd":null}}
+```
+
+Also available via the Client HTTP API at [`connection/channelStorageGet`](./client-http-api.mdx#connection/channelStorageGet).
+
+If no value has been set for the key, `data` and `meta` are `null`.
+
+#### `observe` {/* #channels.storage.observe */}
+
+`Boolean` (optional) - Controls whether this connection receives real-time `hotsock.channelStorageUpdated` messages when matching storage keys are modified on the channel. When a connection subscribes to a channel, all storage entries matching observed key patterns are delivered as `hotsock.channelStorageUpdated` messages immediately after the `hotsock.subscribed` message. Default is `false`.
+
+```json
+{
+  "channels": {
+    "mychannel": {
+      "subscribe": true,
+      "storage": {
+        "status": {
+          // highlight-next-line
+          "observe": true
+        }
+      }
+    }
+  }
+}
+```
+
+When a storage value is set or updated by any client, observers receive:
+
+```
+< {"event":"hotsock.channelStorageUpdated","channel":"mychannel","key":"status","data":"online","meta":{"uid":"12345","umd":null}}
+```
+
+:::info
+Unlike message echo behavior, `hotsock.channelStorageUpdated` is always delivered back to the connection that set the value (when that connection observes the key). Storage updates are state notifications, not message echoes.
+:::
+
+#### `scheduleBefore` {/* #channels.storage.scheduleBefore */}
+
+`NumericDate` (optional) - If [`set`](#channels.storage.set) is permitted for matching storage keys, the `scheduleBefore` attribute specifies the furthest out future time that this connection can schedule storage writes for. If supplied, the schedule before time must be expressed as a Unix timestamp — the number of seconds since the Unix epoch. By default, or if `scheduleBefore` is provided as `0` or any timestamp in the past, scheduled storage writes are not permitted.
+
+The following allows setting `session.*` storage keys on "mychannel" with scheduling permitted up to `2026-12-31 23:59:59 UTC` (which is `1798761599` as a Unix timestamp).
+
+```json
+{
+  "channels": {
+    "mychannel": {
+      "storage": {
+        "session.*": {
+          "set": true,
+          // highlight-next-line
+          "scheduleBefore": 1798761599
+        }
+      }
+    }
+  }
+}
+```
+
+#### `set` {/* #channels.storage.set */}
+
+`Boolean` (optional) - Controls whether this connection can write values to matching storage keys on the channel using a `hotsock.channelStorageSet` message. Writes that don't change the value skip subscriber fan-out entirely. Setting `data` to `null` or `{}` clears the storage entry. An active channel subscription is not required — connect token permissions alone are sufficient. Default is `false`.
+
+```json
+{
+  "channels": {
+    "mychannel": {
+      "subscribe": true,
+      "storage": {
+        "status": {
+          // highlight-next-line
+          "set": true,
+          "observe": true
+        }
+      }
+    }
+  }
+}
+```
+
+Sending a `hotsock.channelStorageSet` message on the WebSocket:
+
+```
+> {"event":"hotsock.channelStorageSet", "channel":"mychannel", "key":"status", "data":"online"}
+```
+
+Also available via the Client HTTP API at [`connection/channelStorageSet`](./client-http-api.mdx#connection/channelStorageSet).
+
+The `hotsock.channelStorageSet` event can also be published via the server-side [Lambda](../server-api/publish-messages.mdx#publish-with-lambda) and [HTTP URL](../server-api/publish-messages.mdx#publish-with-http-url) publish APIs by specifying `"event": "hotsock.channelStorageSet"` with a `"key"` field. When published via the server API, `set` permissions are not checked — the server is always authorized.
+
+#### `store` {/* #channels.storage.store */}
+
+`Integer` (optional) - The retention duration in seconds for storage entries written by this connection to matching keys. `-1` keeps entries forever (the default when `set` is allowed but `store` is not explicitly configured). `0` is not valid for storage entries. The highest number you can specify is `3155695200`, roughly 100 years. If more than one key pattern matches a storage key, the longest duration applies, and `-1` is the longest.
+
+```json
+{
+  "channels": {
+    "mychannel": {
+      "subscribe": true,
+      "storage": {
+        "session.*": {
+          "set": true,
+          // highlight-next-line
+          "store": 86400
+        }
+      }
+    }
+  }
+}
+```
+
+### `umdUpdate` {/* #channels.umdUpdate */}
+
+`Boolean` (optional) - Controls whether this connection can update its user metadata (`umd`) on a per-channel subscription using the `hotsock.umdUpdate` client command. This allows a connected client to change its `umd` on a specific channel without needing to unsubscribe and resubscribe. Requires a [`umd`-scoped](#scope) token. Default is `false`.
+
+For presence channels, updating `umd` triggers a [`hotsock.memberUpdated`](../channels/presence.mdx#member-updated) event delivered to all members of the channel, including the connection that made the update.
+
+```json
+{
+  "channels": {
+    "presence.chat": {
+      // highlight-next-line
+      "umdUpdate": true
+    }
+  },
+  "scope": "umd",
+  "uid": "12345",
+  "umd": { "name": "Dwight", "status": "available" }
+}
+```
+
+To update `umd` on a channel, send a `hotsock.umdUpdate` message on the WebSocket with a `umd`-scoped token in the `data` payload:
+
+```
+> {"event":"hotsock.umdUpdate", "channel":"presence.chat", "data":{"token":"eyJ..."}}
+```
+
+### `omitFromSubCount` {/* #channels.omitFromSubCount */}
+
+`Boolean` (optional) - By default, subscribing to a channel increments an attribute that tracks the number of connections subscribed to a channel, and unsubscribing decrements that number. Those increment/decrement operations also publish [hotsock.channelUpdated](../server-api/events.mdx#hotsock.channelUpdated) pub/sub events. Many use cases have no need for tracking subscriber counts on a channel, so you can set `omitFromSubCount` to `true` to reduces costs and contention for DynamoDB writes, Lambda invocations for DynamoDB Stream processing, and SNS/EventBridge events. Default is `false`.
+
+The following sets `omitFromSubCount` to `true` on "mychannel".
+
+```json
+{
+  "channels": {
+    "mychannel": {
+      "subscribe": true,
+      // highlight-next-line
+      "omitFromSubCount": true
+    }
+  }
+}
+```
+
+:::info
+Setting `omitFromSubCount` to `true` _does not_ prevent [`hotsock.memberAdded`](../channels/presence.mdx#subscribe), [`hotsock.memberUpdated`](../channels/presence.mdx#member-updated), or [`hotsock.memberRemoved`](../channels/presence.mdx#unsubscribe) events from firing on presence channels. It also does not prevent [`hotsock.subscribed`](../server-api/events.mdx#hotsock.subscribed) or [`hotsock.unsubscribed`](../server-api/events.mdx#hotsock.unsubscribed) pub/sub events from firing.
+:::
+
+:::warning
+When mixed usage of this claim occurs on a given channel (some connections omit counts, others do not), channel subscription counts become inconsistent with actual connection counts.
+:::
+
+### `subscribe` {/* #channels.subscribe */}
+
+`Boolean` (optional) - Whether or not to allow the connection to subscribe to the channel(s) specified by the object key. Default is `false`.
+
+The following sets `subscribe` to `true` on "mychannel".
+
+```json
+{
+  "channels": {
+    "mychannel": {
+      // highlight-next-line
+      "subscribe": true
+    }
+  }
+}
+```
+
+You can also explicitly set `subscribe` to `false`, preventing subscriptions to this channel. An explicit `false` for a channel will always cause a deny, regardless of other permissions (such as wildcards) that may set this value to `true`.
+
+```json
+{
+  "channels": {
+    "mychannel": {
+      // highlight-next-line
+      "subscribe": false
+    }
+  }
+}
+```
+
+## `connectionId` {/* #connectionId */}
+
+`String` (optional) - If granting additional permissions to an existing connection in a subscribe token, either `connectionId` or `uid` is required. If `connectionId` is specified, the token cannot be used to initiate a new WebSocket connection and can only be used on the existing connection matching the specified connection ID, even if the token has an `connect` scope.
+
+```json
+{
+  "connectionId": "GHrCdeIEoAMCKmQ="
+}
+```
+
+## `exp` - Expiration {/* #exp */}
+
+`NumericDate` (required) - The token expiration must be expressed as a Unix timestamp - the number of seconds since the Unix epoch. It's recommended that this value be set as low as possible, often just seconds in the future. The token must be used before this expiration, but once used it grants up to 2 hours of connection time and use of the WebSocket.
+
+```json
+{
+  "exp": 1686011549
+}
+```
+
+## `heartbeatTimeout` {/* #heartbeatTimeout */}
+
+`Integer` (optional) - The maximum number of seconds between client-initiated heartbeats. If set, the connection must send a [`hotsock.heartbeat`](./keep-alive.mdx#send-hotsockheartbeat) event at least this often or it will be forcefully disconnected by the server. Must be between `5` and `600` (inclusive) if provided. Default behavior (when unset) is no heartbeat enforcement.
+
+This is useful for [presence channels](../channels/presence.mdx) and other use cases where accurate detection of dropped clients matters more than the default API Gateway idle timeout would provide.
+
+```json
+{
+  "scope": "connect",
+  // highlight-next-line
+  "heartbeatTimeout": 30
+}
+```
+
+## `iat` - Issued At {/* #iat */}
+
+`NumericDate` (optional) - The issued at claim identifies the time when the JWT was issued, expressed as a Unix timestamp. Hotsock does not rely on this claim for authorization, but it's common for issuers to provide it by default which is why it's mentioned here.
+
+```json
+{
+  "iat": 1686011549
+}
+```
+
+## `iss` - Issuer {/* #iss */}
+
+`String` (optional) - The issuer claim is [optionally set in `TokenIssuerParameter`](./authentication.mdx#update-the-stack) when installing or updating the Hotsock stack. If enabled, every issued token must include it with the value set in the installation settings.
+
+```json
+{
+  "iss": "my-application-issuer"
+}
+```
+
+## `jti` - JWT ID {/* #jti */}
+
+`String` (optional) - The JWT ID claim provides a unique identifier for the JWT. A UUID is often a good fit.
+
+```json
+{
+  "jti": "0188b190-109f-427a-afcb-98efea6348ba"
+}
+```
+
+## `keepAlive` {/* #keepAlive */}
+
+`Boolean` (optional) - The keep-alive claim enables server-initiated `hotsock.keepAlive` messages to be sent to the connection to keep the connection alive as long as possible, preventing server-initiated disconnects when no messages are sent or received for more than 10 minutes. Default is `false`.
+
+```json
+{
+  "keepAlive": true
+}
+```
+
+## `nbf` - Not Before {/* #nbf */}
+
+`NumericDate` (optional) - The not-before claim specifies the earliest time that a token can be used, expressed as a Unix timestamp. This allows you to issue and distribute tokens prior to them being usable. If combined with [`singleUse`](#singleUse) and a failed attempt to use the token before it is valid occurs, it does not count as token use.
+
+```json
+{
+  "nbf": 1686011549
+}
+```
+
+## `scope` {/* #scope */}
+
+`String` (required) - Space-separated list of scopes for when and where the token can be used. `connect`, `subscribe`, and `umd` are currently supported.
+
+To use a token when initiating a WebSocket connection, the `connect` scope is required. When using a token that provides additional channel subscription permissions not included in the connection token to subscribe to a channel, the `subscribe` scope is required. When using a token to update user metadata on a connection or channel subscription, the `umd` scope is required.
+
+:::info
+You can [subscribe to channels](./connect-and-subscribe.mdx#subscribe-to-a-channel) authorized by a `connect`-scoped token once you're connected to the WebSocket. The `subscribe` scope is only required if you're issuing a token with _additional_ permissions that were not included in the `connect` token.
+:::
+
+```json
+{
+  "scope": "connect"
+}
+```
+
+A `umd`-scoped token is used with `hotsock.umdUpdate` to update user metadata on a specific channel subscription or on the connection itself. It requires either a [`connectionId`](#connectionId) or [`uid`](#uid), and includes [`channels`](#channels) with [`umdUpdate`](#channels.umdUpdate) directives for per-channel updates and/or [`umdUpdate`](#umdUpdate) and [`umdPropagate`](#umdPropagate) for connection-level updates.
+
+```json
+{
+  "scope": "umd",
+  "uid": "12345",
+  "umd": { "name": "Dwight", "status": "away" },
+  "umdUpdate": true,
+  "umdPropagate": true,
+  "channels": {
+    "presence.chat": {
+      "umdUpdate": true
+    }
+  }
+}
+```
+
+:::warning
+Although Hotsock supports granting multiple scopes, you likely don't want to authorize both `connect` and `subscribe` in the same token.
+
+Say you issue a token with `{"scope":"connect subscribe","uid":"jim","channels":{...}}` with the purpose of allowing Jim to subscribe to a newly-authorized channel after the WebSocket connection has already been established. Dual scopes here would unnecessarily also allow the issued token to open an additional WebSocket connection alongside the existing one.
+:::
+
+## `singleUse` {/* #singleUse */}
+
+`Boolean` (optional) - Setting to `true` ensures that this JWT is only used for a single connect operation (when used with a `connect` scope) or a single subscribe operation (when used with a `subscribe` scope). Follow-up attempts to use the same JWT results in denied access. A token that fails validation, such as one with an invalid signature or one that is expired or not yet valid, does not count as used. If enabled, `singleUse` also requires the [`jti`](#jti) claim to be set to a unique value (UUID is a good choice). Default is `false`.
+
+```json
+{
+  "singleUse": true,
+  "jti": "0188b190-109f-427a-afcb-98efea6348ba"
+}
+```
+
+## `umdPropagate` {/* #umdPropagate */}
+
+`Boolean` (optional) - When set to `true` alongside [`umdUpdate`](#umdUpdate), a connection-level `hotsock.umdUpdate` (without a channel) will also propagate the updated user metadata to all existing subscriptions on the connection. This causes presence channels to emit [`hotsock.memberUpdated`](../channels/presence.mdx#member-updated) events for each affected subscription. Only effective when `umdUpdate` is also `true`. Default is `false`.
+
+```json
+{
+  "scope": "umd",
+  "uid": "12345",
+  "umd": { "name": "Dwight", "status": "away" },
+  "umdUpdate": true,
+  // highlight-next-line
+  "umdPropagate": true
+}
+```
+
+## `umdUpdate` {/* #umdUpdate */}
+
+`Boolean` (optional) - When set to `true`, permits updating the connection's default user metadata without reconnecting by sending a `hotsock.umdUpdate` command without a channel. The connection's stored `UserMetadata` is updated so that future implicit subscriptions (subscriptions authorized by the connect token rather than a separate subscribe token) inherit the updated value. Requires a [`umd`-scoped](#scope) token. Default is `false`.
+
+This is distinct from the per-channel [`umdUpdate`](#channels.umdUpdate) directive, which updates `umd` on a specific existing subscription. The top-level `umdUpdate` claim updates the connection's default metadata.
+
+```json
+{
+  "scope": "umd",
+  "uid": "12345",
+  "umd": { "name": "Dwight", "status": "away" },
+  // highlight-next-line
+  "umdUpdate": true
+}
+```
+
+To update the connection's default user metadata, send a `hotsock.umdUpdate` message on the WebSocket _without_ a channel:
+
+```
+> {"event":"hotsock.umdUpdate", "data":{"token":"eyJ..."}}
+```
+
+## `uid` - User ID {/* #uid */}
+
+`String` (optional) - The user ID claim identifies the connected user in any channels where they subscribe. It is available to all other subscribers when joining presence channels and included in all published messages that are initated by this connection. Must not exceed 128 characters.
+
+The `uid` claim is required (and must not be empty) if you're using a `subscribe` scoped token and are not specifying a `connectionId`. This grants channel subscribe access to _any_ connection with the matching `uid`.
+
+The `uid` claim is required (and must not be empty) when joining a presence channel.
+
+```json
+{
+  "uid": "12345"
+}
+```
+
+## `umd` - User Metadata {/* #umd */}
+
+`JSON` (optional) - The user metadata claim may contain up to 1 KiB of data about this connected user. It is made available to all other members in subscribed presence channels and is included in all published messages that are initiated by this connection. This can be anything that is valid JSON - object, array, string, number, boolean, or `null`. Binary data must be Base64-encoded to a string.
+
+```json
+{
+  "umd": {
+    "name": "Dwight",
+    "title": "Assistant To The Regional Manager"
+  }
+}
+```

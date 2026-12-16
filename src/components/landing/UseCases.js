@@ -9,7 +9,7 @@ const USE_CASES = [
     title: "Real-time chat & messaging",
     description:
       "Threaded conversations, typing indicators, read receipts, and online status. Presence channels do the heavy lifting.",
-    href: "/examples/real-time-chat/",
+    href: "/examples/realtime/real-time-chat/",
     features: ["Presence channels", "Typing indicators", "Per-user metadata"],
   },
   {
@@ -17,7 +17,7 @@ const USE_CASES = [
     title: "Live dashboards & telemetry",
     description:
       "Push metrics, logs, and KPIs from your backend to every connected browser with a single publish call.",
-    href: "/examples/live-dashboard/",
+    href: "/examples/realtime/live-dashboard/",
     features: [
       "Server-published updates",
       "Billions of messages",
@@ -29,7 +29,7 @@ const USE_CASES = [
     title: "Collaborative editing",
     description:
       "Shared to-do lists, documents, boards, and cursors. Message history and channel storage keep every client in sync.",
-    href: "/examples/collaborative-todo/",
+    href: "/examples/realtime/collaborative-todo/",
     features: ["Message storage", "Channel storage", "History on reconnect"],
   },
   {
@@ -37,7 +37,7 @@ const USE_CASES = [
     title: "Notification feeds",
     description:
       "Deliver notifications to a user the instant they land. Users receive them even on pages they haven't explicitly subscribed to.",
-    href: "/examples/notification-feed/",
+    href: "/examples/realtime/notification-feed/",
     features: ["Auto-subscribe", "Channel aliases", "Broadcast messaging"],
   },
 ]
